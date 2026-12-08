@@ -291,3 +291,18 @@ header {
 .bg-shop .shop-flex .shop1 h2 {
     color: #c7a17a !important;
 }
+/* Forzar cuadrícula real y evitar que las tarjetas se aplasten en columnas delgadas */
+.bg-shop .shop-flex,
+.shop-flex {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+    gap: 30px !important;
+    width: 100% !important;
+}
+
+.bg-shop .shop-flex .shop1,
+.shop-flex .shop1 {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
