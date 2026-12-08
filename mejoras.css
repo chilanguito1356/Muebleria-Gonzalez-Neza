@@ -74,7 +74,6 @@ header {
 
 /* 3. Alinear todos los botones de WhatsApp exactamente a la misma altura abajo */
 .shop-flex .shop1 {
-    display: flex !important;
     flex-direction: column !important;
 }
 
@@ -305,4 +304,20 @@ header {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+}
+
+@media (min-width: 500px) and (max-width: 767px) {
+    .bg-shop .shop-flex,
+    .shop-flex {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+        gap: 20px !important;
+    }
+}
+
+@media (max-width: 499px) {
+    .bg-shop .shop-flex,
+    .shop-flex {
+        grid-template-columns: 1fr !important;
+        gap: 25px !important;
+    }
 }

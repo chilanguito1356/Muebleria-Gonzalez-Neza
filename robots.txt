@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 Allow: /
-Sitemap: https://github.dev/R3DGH05T/Muebleria-gonzalez/sitemap.xml
+Sitemap: https://r3dgh05t.github.io/Muebleria-gonzalez/sitemaps.xml

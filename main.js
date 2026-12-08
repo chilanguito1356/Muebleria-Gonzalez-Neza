@@ -1,4 +1,26 @@
+const TELEFONO_WHATSAPP = "525622122349";
+
+function crearEnlaceWhatsApp(mensaje, telefono = TELEFONO_WHATSAPP) {
+    return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+}
+
 function myNav() {
+    const catalogMenu = document.getElementById("header-menu-id");
+    const menuOpenIcon = document.getElementById("header-nav-menu-icon");
+    const menuCloseIcon = document.getElementById("header-nav-menu-close-icon");
+
+    if (catalogMenu && menuOpenIcon && menuCloseIcon) {
+        const setCatalogMenuOpen = (isOpen) => {
+            catalogMenu.style.display = isOpen ? "flex" : "none";
+            menuOpenIcon.style.display = isOpen ? "none" : "flex";
+            menuCloseIcon.style.display = isOpen ? "flex" : "none";
+        };
+
+        menuOpenIcon.addEventListener("click", () => setCatalogMenuOpen(true));
+        menuCloseIcon.addEventListener("click", () => setCatalogMenuOpen(false));
+        return;
+    }
+
     let bar = document.querySelector(".bars") || document.querySelector(".bar");
     let nav = document.querySelector(".navigation");
     if (bar && nav) {
@@ -33,17 +55,7 @@ function aumentarPrecio(textoPrecio, incremento = 300) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const telefonoWhatsApp = "525622122349";
     const productos = document.querySelectorAll(".shop1");
-
-    const nombresPorCodigo = {
-        "#001": "Alacena París",
-        "#002": "Ropero Roma Imperial",
-        "#003": "Alacena Lyon",
-        "#004": "Alacena Marsella",
-        "#0011": "Alacena Milán Chocolate",
-        "#0012": "Alacena Bicolor Venecia"
-    };
 
     const coleccionesAlacenas = [
         "París", "Milán", "Venecia", "Florencia", "Madrid", "Barcelona", "Sevilla",
@@ -85,23 +97,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const codigo = matchCodigo ? matchCodigo[0] : "";
         let nombreFinal = "";
 
-        if (codigo && nombresPorCodigo[codigo]) {
-            nombreFinal = `${nombresPorCodigo[codigo]} ${codigo}`;
+        if (/alacena/i.test(textoOriginal)) {
+            let col = coleccionesAlacenas[idxAlacena % coleccionesAlacenas.length];
+            idxAlacena++;
+            nombreFinal = `Alacena ${col}${codigo ? " " + codigo : ""}`;
+        } else if (/ropero|roero/i.test(textoOriginal)) {
+            let col = coleccionesRoperos[idxRopero % coleccionesRoperos.length];
+            idxRopero++;
+            nombreFinal = `Ropero ${col}${codigo ? " " + codigo : ""}`;
         } else {
-            if (/alacena/i.test(textoOriginal)) {
-                let col = coleccionesAlacenas[idxAlacena % coleccionesAlacenas.length];
-                idxAlacena++;
-                nombreFinal = `Alacena ${col}${codigo ? " " + codigo : ""}`;
-            } else if (/ropero|roero/i.test(textoOriginal)) {
-                let col = coleccionesRoperos[idxRopero % coleccionesRoperos.length];
-                idxRopero++;
-                nombreFinal = `Ropero ${col}${codigo ? " " + codigo : ""}`;
-            } else {
-                let tipoBase = textoOriginal.replace(/#\d+/g, "").trim();
-                let col = coleccionesVarios[idxVarios % coleccionesVarios.length];
-                idxVarios++;
-                nombreFinal = `${tipoBase} ${col}${codigo ? " " + codigo : ""}`;
-            }
+            let tipoBase = textoOriginal.replace(/#\d+/g, "").trim();
+            let col = coleccionesVarios[idxVarios % coleccionesVarios.length];
+            idxVarios++;
+            nombreFinal = `${tipoBase} ${col}${codigo ? " " + codigo : ""}`;
         }
 
         if (nombresUsados.has(nombreFinal) && codigo) {
@@ -109,6 +117,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         nombresUsados.add(nombreFinal);
         tituloEl.innerText = nombreFinal;
+        const imagenProducto = producto.querySelector(".shop-image img");
+        if (imagenProducto && !imagenProducto.alt) {
+            imagenProducto.alt = nombreFinal;
+        }
 
         // 2. Sumar $300 al precio principal y al precio tachado
         let precioActualTexto = "";
@@ -135,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // 3. Crear o actualizar el botón de WhatsApp con el nuevo precio
         let botonWA = producto.querySelector(".btn-whatsapp-mueble");
         const mensaje = `Hola Mueblería González, me interesa el mueble: *${nombreFinal}* (${precioActualTexto}). ¿Me podrían cotizar el envío a mi código postal?`;
-        const urlWhatsApp = `https://wa.me{telefonoWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+        const urlWhatsApp = crearEnlaceWhatsApp(mensaje);
 
         if (!botonWA) {
             botonWA = document.createElement("a");
@@ -229,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
             📍 Destino: <strong>${nombreLugar} (C.P. ${cp})</strong><br>
             🛣️ Distancia aprox.: <strong>${kmEstimados} km</strong> ($25/km)<br>
             <span class="precio-envio-destacado">Envío estimado: ${costoFormateado} MXN</span>
-            <a class="btn-wa-cotizacion" target="_blank" href="https://wa.me{encodeURIComponent(msgWA)}">📲 Confirmar flete por WhatsApp</a>
+            <a class="btn-wa-cotizacion" target="_blank" rel="noopener noreferrer" href="${crearEnlaceWhatsApp(msgWA)}">📲 Confirmar flete por WhatsApp</a>
         `;
     }
 
@@ -255,7 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             // 1. Consulta en OpenStreetMap (Nominatim) para México
-            const urlOSM = `https://openstreetmap.org{cp}&country=Mexico&format=json&limit=1`;
+            const urlOSM = `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(cp)}&country=Mexico&format=jsonv2&limit=1`;
             const respuesta = await fetch(urlOSM);
             const datos = await respuesta.json();
 
@@ -277,7 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const msgManual = `Hola Mueblería González, quiero cotizar el envío a mi Código Postal: ${cp}`;
                 resultadoDiv.innerHTML = `
                     Envío fuera de la zona metropolitana (C.P. <strong>${cp}</strong>).<br>
-                    <a class="btn-wa-cotizacion" target="_blank" href="https://wa.me{encodeURIComponent(msgManual)}">📲 Cotizar flete foráneo por WhatsApp</a>
+                    <a class="btn-wa-cotizacion" target="_blank" rel="noopener noreferrer" href="${crearEnlaceWhatsApp(msgManual)}">📲 Cotizar flete foráneo por WhatsApp</a>
                 `;
             }
         }
@@ -291,7 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // --- LIMPIEZA AUTOMÁTICA DE PLANTILLA VIEJA, IMÁGENES ROTAS Y FOOTER PROFESIONAL ---
 document.addEventListener("DOMContentLoaded", () => {
     // 1. Eliminar imágenes rotas de la carpeta inexistente "pic/"
-    document.querySelectorAll('img[src*="pic/"]').forEach((img) => {
+    document.querySelectorAll('img[src*="pic/"], img[data-src*="pic/"]').forEach((img) => {
         const contenedor = img.closest(".gallery1, .about1, .logo");
         if (contenedor && contenedor.classList.contains("gallery1")) {
             contenedor.remove();
@@ -343,8 +355,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <div class="footer-col">
                     <h3>Contacto Directo</h3>
-                    <p>📲 <a href="https://wa.me" target="_blank">WhatsApp Ventas: 56-2212-2349</a></p>
-                    <p>📞 <a href="https://wa.me" target="_blank">WhatsApp Taller: 56-1843-4592</a></p>
+                    <p>📲 <a href="https://wa.me/525622122349" target="_blank" rel="noopener noreferrer">WhatsApp Ventas: 56-2212-2349</a></p>
+                    <p>📞 <a href="https://wa.me/525618434592" target="_blank" rel="noopener noreferrer">WhatsApp Taller: 56-1843-4592</a></p>
                     <p>🚚 Envíos a toda la CDMX y Área Metropolitana</p>
                 </div>
             </div>
@@ -359,6 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const shopSection = document.querySelector(".bg-shop");
     const shopLinks = document.querySelector(".shop-links");
     const productos = Array.from(document.querySelectorAll(".shop1"));
+    let marcarCategoriaActiva = () => {};
 
     // 1. CREAR BARRA DE BÚSQUEDA Y BOTÓN "TODOS" EN LOS FILTROS
     if (shopSection && shopLinks && productos.length > 0) {
@@ -368,30 +381,26 @@ document.addEventListener("DOMContentLoaded", () => {
             const btnTodos = document.createElement("a");
             btnTodos.href = "#";
             btnTodos.innerText = "Todos";
-            btnTodos.classList.add("activo");
             linksContainer.prepend(btnTodos);
 
-            // Hacer que los botones filtren en vivo sin recargar página (si hay productos de esa categoría aquí)
-            linksContainer.querySelectorAll("a").forEach((enlace) => {
-                enlace.addEventListener("click", (e) => {
-                    const categoria = enlace.innerText.trim().toLowerCase();
-                    // Detectar si en la página actual existen muebles de esa categoría
-                    const hayCoincidencias = productos.some((p) => {
-                        const txt = p.innerText.toLowerCase();
-                        if (categoria === "todos") return true;
-                        if (categoria === "alacenas") return txt.includes("alacena");
-                        if (categoria === "roperos") return txt.includes("ropero");
-                        if (categoria === "varios") return !txt.includes("alacena") && !txt.includes("ropero");
-                        return false;
-                    });
+            const categoryLinks = Array.from(linksContainer.querySelectorAll("a")).filter((enlace) => enlace !== btnTodos);
+            marcarCategoriaActiva = (category) => {
+                linksContainer.querySelectorAll("a").forEach((enlace) => enlace.classList.remove("activo"));
+                const activeLink = category === "todos"
+                    ? btnTodos
+                    : categoryLinks.find((enlace) => enlace.innerText.trim().toLowerCase() === category);
+                activeLink?.classList.add("activo");
+            };
 
-                    if (hayCoincidencias) {
-                        e.preventDefault();
-                        linksContainer.querySelectorAll("a").forEach((a) => a.classList.remove("activo"));
-                        enlace.classList.add("activo");
-                        filtrarCatalogo(categoria, document.getElementById("input-buscador-muebles")?.value || "");
-                    }
-                });
+            btnTodos.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (window.location.hash) {
+                    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+                }
+                marcarCategoriaActiva("todos");
+                filtrarCatalogo("todos", "");
+                const inputBuscador = document.getElementById("input-buscador-muebles");
+                if (inputBuscador) inputBuscador.value = "";
             });
         }
 
@@ -410,7 +419,10 @@ document.addEventListener("DOMContentLoaded", () => {
         buscadorDiv.insertAdjacentElement("afterend", sinResultados);
 
         const inputBuscador = document.getElementById("input-buscador-muebles");
-        let categoriaActiva = "todos";
+        const paginaActual = window.location.pathname.split("/").pop().toLowerCase();
+        const categoriaHash = window.location.hash.toLowerCase() === "#alacenas" ? "alacenas" : "";
+        let categoriaActiva = categoriaHash
+            || (paginaActual === "roperos.html" ? "roperos" : paginaActual === "varios.html" ? "varios" : "todos");
 
         function filtrarCatalogo(cat, texto) {
             categoriaActiva = cat;
@@ -419,11 +431,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             productos.forEach((tarjeta) => {
                 const contenido = tarjeta.innerText.toLowerCase();
+                const tituloProducto = tarjeta.querySelector("h2")?.innerText.toLowerCase() || "";
                 let coincideCategoria = true;
 
-                if (cat === "alacenas") coincideCategoria = contenido.includes("alacena");
-                else if (cat === "roperos") coincideCategoria = contenido.includes("ropero");
-                else if (cat === "varios") coincideCategoria = !contenido.includes("alacena") && !contenido.includes("ropero");
+                if (cat === "alacenas") coincideCategoria = tituloProducto.includes("alacena");
+                else if (cat === "roperos") coincideCategoria = tituloProducto.includes("ropero");
+                else if (cat === "varios") coincideCategoria = !tituloProducto.includes("alacena") && !tituloProducto.includes("ropero");
 
                 const coincideTexto = query === "" || contenido.includes(query);
 
@@ -437,6 +450,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             sinResultados.style.display = visibles === 0 ? "block" : "none";
         }
+
+        marcarCategoriaActiva(categoriaActiva);
+        filtrarCatalogo(categoriaActiva, "");
+        window.addEventListener("hashchange", () => {
+            categoriaActiva = window.location.hash.toLowerCase() === "#alacenas" ? "alacenas" : "todos";
+            marcarCategoriaActiva(categoriaActiva);
+            filtrarCatalogo(categoriaActiva, inputBuscador.value);
+        });
 
         inputBuscador.addEventListener("input", (e) => {
             filtrarCatalogo(categoriaActiva, e.target.value);
@@ -484,7 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 3. BOTÓN FLOTANTE DE WHATSAPP SIEMPRE VISIBLE
     const btnFlotante = document.createElement("a");
-    btnFlotante.href = "https://wa.me" + encodeURIComponent("Hola Mueblería González, vengo de su página web y me gustaría pedir información.");
+    btnFlotante.href = crearEnlaceWhatsApp("Hola Mueblería González, vengo de su página web y me gustaría pedir información.");
     btnFlotante.target = "_blank";
     btnFlotante.rel = "noopener noreferrer";
     btnFlotante.className = "whatsapp-flotante";

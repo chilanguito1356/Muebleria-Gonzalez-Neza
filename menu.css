@@ -27,7 +27,7 @@ body {
     background-attachment: fixed;
 }
 .info{
-    margin: 20 20px;
+    margin: 20px;
     background: #000;
     color: #FFF;
     display: flex;
@@ -39,7 +39,7 @@ body {
 }
 
 .info .info-left{
-    margin: 10 10px;
+    margin: 10px;
     font-size: 20px;
     display: flex;
 }
@@ -160,7 +160,7 @@ header nav a:hover{
 
 .home-section{
     background-image: linear-gradient(90deg, rgba(0,0,0,1) 25%, rgba(0,0,0,0.5861695019804797) 47%) ,
-    linear-gradient( 180deg, rgba(0,0,0,0) 96%, rgba(0,0,0,1) 100%) , url(pic/bg7.jpg);
+    linear-gradient( 180deg, rgba(0,0,0,0) 96%, rgba(0,0,0,1) 100%) , url('./IMGS/backgroundpic.jpg');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -451,7 +451,7 @@ header nav a:hover{
 }
 
 .bg-menu{
-    background-image: url(pic/home-1-parallax-2.jpg);
+    background-image: url('./IMGS/backgroundpic3.avif');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -668,7 +668,7 @@ header nav a:hover{
 }
 
 .footer{
-    background-image: linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)) , url(pic/footer-bg.jpg);
+    background-image: linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)) , url('./IMGS/backgroundpic2.jpg');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
