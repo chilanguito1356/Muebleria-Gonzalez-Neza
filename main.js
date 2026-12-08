@@ -1,0 +1,499 @@
+function myNav() {
+    let bar = document.querySelector(".bars") || document.querySelector(".bar");
+    let nav = document.querySelector(".navigation");
+    if (bar && nav) {
+        bar.onclick = () => {
+            nav.style.left = nav.style.left === "0%" ? "-100%" : "0%";
+        };
+    }
+}
+myNav();
+
+window.onload = () => {
+    let homeContent = document.querySelector(".home-content");
+    if (homeContent) {
+        homeContent.style.left = "50px";
+    }
+};
+
+// Función para sumar $300 pesos y formatear con punto de miles (ej. $5.000 -> $5.300)
+function aumentarPrecio(textoPrecio, incremento = 300) {
+    // Extrae solo los dígitos del texto (ej. "$5.000" -> 5000)
+    let soloNumeros = textoPrecio.replace(/[^\d]/g, "");
+    if (!soloNumeros) return textoPrecio;
+
+    // Corrige errores de dedo como "$9.7000" (lo ajusta a 9700 si pasa de 50,000)
+    let valor = parseInt(soloNumeros, 10);
+    if (valor > 50000) {
+        valor = Math.round(valor / 10);
+    }
+
+    let nuevoValor = valor + incremento;
+    return "$" + nuevoValor.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const telefonoWhatsApp = "525622122349";
+    const productos = document.querySelectorAll(".shop1");
+
+    const nombresPorCodigo = {
+        "#001": "Alacena París",
+        "#002": "Ropero Roma Imperial",
+        "#003": "Alacena Lyon",
+        "#004": "Alacena Marsella",
+        "#0011": "Alacena Milán Chocolate",
+        "#0012": "Alacena Bicolor Venecia"
+    };
+
+    const coleccionesAlacenas = [
+        "París", "Milán", "Venecia", "Florencia", "Madrid", "Barcelona", "Sevilla",
+        "Lisboa", "Oporto", "Viena", "Praga", "Mónaco", "Niza", "Ginebra", "Zúrich",
+        "Bruselas", "Ámsterdam", "Dublín", "Edimburgo", "Atenas", "Santorini",
+        "Estambul", "Dubái", "Tokio", "Kioto", "Montreal", "Vancouver", "Boston",
+        "Verona", "Nápoles", "Turín", "Bolonia", "Toledo", "Granada", "Valencia"
+    ];
+
+    const coleccionesRoperos = [
+        "Roma Imperial", "Nórdico Oslo", "Madrid Real", "Berlín", "Múnich",
+        "Estocolmo", "Copenhague", "Helsinki", "Londres", "Oxford", "Cambridge",
+        "Versalles", "Burdeos", "Toulouse", "Valdivia", "Bogotá", "Cartagena",
+        "Mendoza", "Córdoba", "Montevideo", "San Sebastián", "Bilbao", "Málaga",
+        "Palermo", "Génova", "Salzburgo", "Cracovia", "Varsovia", "Budapest"
+    ];
+
+    const coleccionesVarios = [
+        "Sevilla", "Dubái", "Hollywood", "Versalles", "Toscana", "Provenza",
+        "Andalucía", "Cataluña", "Baviera", "Lombardía", "Normandía", "Bretaña",
+        "Siena", "Capri", "Ibiza", "Mallorca", "Cannes", "Biarritz", "Lugano"
+    ];
+
+    let idxAlacena = 0;
+    let idxRopero = 0;
+    let idxVarios = 0;
+    const nombresUsados = new Set();
+
+    productos.forEach((producto) => {
+        const tituloEl = producto.querySelector("h2");
+        const precioEl = producto.querySelector("article");
+        const tachadoEl = producto.querySelector("span");
+
+        if (!tituloEl) return;
+
+        // 1. Actualizar nombres únicos
+        let textoOriginal = tituloEl.innerText.trim();
+        const matchCodigo = textoOriginal.match(/#\d+/);
+        const codigo = matchCodigo ? matchCodigo[0] : "";
+        let nombreFinal = "";
+
+        if (codigo && nombresPorCodigo[codigo]) {
+            nombreFinal = `${nombresPorCodigo[codigo]} ${codigo}`;
+        } else {
+            if (/alacena/i.test(textoOriginal)) {
+                let col = coleccionesAlacenas[idxAlacena % coleccionesAlacenas.length];
+                idxAlacena++;
+                nombreFinal = `Alacena ${col}${codigo ? " " + codigo : ""}`;
+            } else if (/ropero|roero/i.test(textoOriginal)) {
+                let col = coleccionesRoperos[idxRopero % coleccionesRoperos.length];
+                idxRopero++;
+                nombreFinal = `Ropero ${col}${codigo ? " " + codigo : ""}`;
+            } else {
+                let tipoBase = textoOriginal.replace(/#\d+/g, "").trim();
+                let col = coleccionesVarios[idxVarios % coleccionesVarios.length];
+                idxVarios++;
+                nombreFinal = `${tipoBase} ${col}${codigo ? " " + codigo : ""}`;
+            }
+        }
+
+        if (nombresUsados.has(nombreFinal) && codigo) {
+            nombreFinal = `${nombreFinal} Edición Especial`;
+        }
+        nombresUsados.add(nombreFinal);
+        tituloEl.innerText = nombreFinal;
+
+        // 2. Sumar $300 al precio principal y al precio tachado
+        let precioActualTexto = "";
+        if (precioEl) {
+            // Toma solo el nodo de texto del precio principal (sin mezclar el <span> tachado)
+            let nodoPrecio = precioEl.childNodes[0];
+            if (nodoPrecio && nodoPrecio.nodeType === Node.TEXT_NODE) {
+                precioActualTexto = aumentarPrecio(nodoPrecio.nodeValue.trim(), 300);
+                nodoPrecio.nodeValue = precioActualTexto + " ";
+            }
+        }
+
+        if (tachadoEl && tachadoEl.innerText.includes("$")) {
+            let nuevoTachado = aumentarPrecio(tachadoEl.innerText.trim(), 300);
+            // Asegura que el precio tachado nunca sea menor al precio de venta
+            let numActual = parseInt(precioActualTexto.replace(/[^\d]/g, ""), 10) || 0;
+            let numTachado = parseInt(nuevoTachado.replace(/[^\d]/g, ""), 10) || 0;
+            if (numTachado <= numActual) {
+                nuevoTachado = aumentarPrecio(precioActualTexto, 300);
+            }
+            tachadoEl.innerText = nuevoTachado;
+        }
+
+        // 3. Crear o actualizar el botón de WhatsApp con el nuevo precio
+        let botonWA = producto.querySelector(".btn-whatsapp-mueble");
+        const mensaje = `Hola Mueblería González, me interesa el mueble: *${nombreFinal}* (${precioActualTexto}). ¿Me podrían cotizar el envío a mi código postal?`;
+        const urlWhatsApp = `https://wa.me{telefonoWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+
+        if (!botonWA) {
+            botonWA = document.createElement("a");
+            botonWA.target = "_blank";
+            botonWA.rel = "noopener noreferrer";
+            botonWA.className = "btn-whatsapp-mueble";
+            botonWA.innerHTML = "📲 Pedir por WhatsApp";
+            producto.appendChild(botonWA);
+        }
+        botonWA.href = urlWhatsApp;
+    });
+});
+
+// --- COTIZADOR INFALIBLE DE ENVÍO POR CÓDIGO POSTAL (ORIGEN: C.P. 57620) ---
+document.addEventListener("DOMContentLoaded", () => {
+    const homeSection = document.querySelector(".home-section");
+    if (!homeSection) return;
+
+    // Coordenadas de Mueblería González (C.P. 57620, Col. México 1ra Secc, Nezahualcóyotl)
+    const ORIGEN_LAT = 19.3935;
+    const ORIGEN_LON = -99.0355;
+    const TARIFA_POR_KM = 25;
+    const ENVIO_MINIMO = 150;
+
+    // Respaldo de zonas CDMX y Edo. Méx. por los primeros 2 o 3 dígitos del C.P.
+    const zonasRespaldo = {
+        "57": { nombre: "Nezahualcóyotl, Edo. Méx.", lat: 19.4006, lon: -99.0148 },
+        "09": { nombre: "Iztapalapa, CDMX", lat: 19.3574, lon: -99.0671 },
+        "08": { nombre: "Iztacalco, CDMX", lat: 19.3953, lon: -99.0977 },
+        "15": { nombre: "Venustiano Carranza, CDMX", lat: 19.4304, lon: -99.0962 },
+        "03": { nombre: "Benito Juárez, CDMX", lat: 19.3806, lon: -99.1611 },
+        "06": { nombre: "Cuauhtémoc, CDMX", lat: 19.4326, lon: -99.1432 },
+        "04": { nombre: "Coyoacán, CDMX", lat: 19.3467, lon: -99.1617 },
+        "07": { nombre: "Gustavo A. Madero, CDMX", lat: 19.4839, lon: -99.1134 },
+        "11": { nombre: "Miguel Hidalgo, CDMX", lat: 19.4342, lon: -99.2002 },
+        "02": { nombre: "Azcapotzalco, CDMX", lat: 19.4841, lon: -99.1844 },
+        "01": { nombre: "Álvaro Obregón, CDMX", lat: 19.3587, lon: -99.2033 },
+        "14": { nombre: "Tlalpan, CDMX", lat: 19.2889, lon: -99.1671 },
+        "16": { nombre: "Xochimilco, CDMX", lat: 19.2636, lon: -99.1047 },
+        "13": { nombre: "Tláhuac, CDMX", lat: 19.2704, lon: -99.0048 },
+        "10": { nombre: "Magdalena Contreras, CDMX", lat: 19.3051, lon: -99.2422 },
+        "05": { nombre: "Cuajimalpa, CDMX", lat: 19.3575, lon: -99.2997 },
+        "12": { nombre: "Milpa Alta, CDMX", lat: 19.1916, lon: -99.0231 },
+        "56": { nombre: "Chimalhuacán / Los Reyes / Texcoco, Edo. Méx.", lat: 19.4167, lon: -98.9500 },
+        "55": { nombre: "Ecatepec / Tecámac, Edo. Méx.", lat: 19.6018, lon: -99.0507 },
+        "54": { nombre: "Tlalnepantla / Cuautitlán, Edo. Méx.", lat: 19.5384, lon: -99.1953 },
+        "53": { nombre: "Naucalpan, Edo. Méx.", lat: 19.4752, lon: -99.2377 },
+        "52": { nombre: "Huixquilucan / Lerma, Edo. Méx.", lat: 19.3608, lon: -99.3503 },
+        "50": { nombre: "Toluca, Edo. Méx.", lat: 19.2826, lon: -99.6557 }
+    };
+
+    const box = document.createElement("div");
+    box.className = "cotizador-envio-box";
+    box.innerHTML = `
+        <h3>🚚 Cotiza tu Envío al Instante</h3>
+        <p>Enviamos desde nuestro taller en <strong>Nezahualcóyotl (C.P. 57620)</strong> a toda la CDMX y Área Metropolitana. Ingresa tu código postal para calcular el costo de flete ($25 MXN/km):</p>
+        <div class="cotizador-form">
+            <input type="text" id="input-cp-cliente" maxlength="5" placeholder="Ej. 09040" inputmode="numeric">
+            <button type="button" id="btn-calcular-envio">Calcular</button>
+        </div>
+        <div id="resultado-envio" class="cotizador-resultado"></div>
+    `;
+    homeSection.appendChild(box);
+
+    const inputCP = document.getElementById("input-cp-cliente");
+    const btnCalcular = document.getElementById("btn-calcular-envio");
+    const resultadoDiv = document.getElementById("resultado-envio");
+
+    function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        // Ajuste 1.32 para ruta real por calles y avenidas
+        return R * c * 1.32;
+    }
+
+    function mostrarResultado(cp, nombreLugar, destLat, destLon) {
+        const kmEstimados = Math.max(1, Math.round(calcularDistanciaKm(ORIGEN_LAT, ORIGEN_LON, destLat, destLon)));
+        let costoEnvio = kmEstimados * TARIFA_POR_KM;
+        if (costoEnvio < ENVIO_MINIMO) costoEnvio = ENVIO_MINIMO;
+
+        const costoFormateado = "$" + costoEnvio.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        const msgWA = `Hola Mueblería González, coticé mi envío en su página al C.P. ${cp} (${nombreLugar}) por aprox. ${costoFormateado} MXN (${kmEstimados} km). Me gustaría confirmar disponibilidad.`;
+
+        resultadoDiv.innerHTML = `
+            📍 Destino: <strong>${nombreLugar} (C.P. ${cp})</strong><br>
+            🛣️ Distancia aprox.: <strong>${kmEstimados} km</strong> ($25/km)<br>
+            <span class="precio-envio-destacado">Envío estimado: ${costoFormateado} MXN</span>
+            <a class="btn-wa-cotizacion" target="_blank" href="https://wa.me{encodeURIComponent(msgWA)}">📲 Confirmar flete por WhatsApp</a>
+        `;
+    }
+
+    async function cotizarPorCP() {
+        const cp = inputCP.value.trim();
+        resultadoDiv.style.display = "block";
+
+        if (!/^\d{5}$/.test(cp)) {
+            resultadoDiv.innerHTML = "⚠️ Por favor ingresa un Código Postal válido de <strong>5 dígitos</strong>.";
+            return;
+        }
+
+        if (cp === "57620") {
+            resultadoDiv.innerHTML = `
+                📍 <strong>Col. México 1ra Sección, Nezahualcóyotl</strong><br>
+                <span class="precio-envio-destacado">$150 MXN (Flete local)</span>
+                ¡Estás en nuestra misma zona! También puedes pasar a recoger sin costo.
+            `;
+            return;
+        }
+
+        resultadoDiv.innerHTML = "⏳ Calculando distancia desde C.P. 57620...";
+
+        try {
+            // 1. Consulta en OpenStreetMap (Nominatim) para México
+            const urlOSM = `https://openstreetmap.org{cp}&country=Mexico&format=json&limit=1`;
+            const respuesta = await fetch(urlOSM);
+            const datos = await respuesta.json();
+
+            if (datos && datos.length > 0) {
+                const lugar = datos[0];
+                // Limpia el nombre largo para mostrar solo colonia/alcaldía/estado
+                const partesNombre = lugar.display_name.split(",").slice(0, 3).join(",");
+                mostrarResultado(cp, partesNombre, parseFloat(lugar.lat), parseFloat(lugar.lon));
+                return;
+            }
+            throw new Error("No encontrado en OSM");
+        } catch (error) {
+            // 2. Si OSM falla o no tiene ese C.P., usa nuestro mapa local por zona
+            const prefijo = cp.substring(0, 2);
+            if (zonasRespaldo[prefijo]) {
+                const zona = zonasRespaldo[prefijo];
+                mostrarResultado(cp, zona.nombre, zona.lat, zona.lon);
+            } else {
+                const msgManual = `Hola Mueblería González, quiero cotizar el envío a mi Código Postal: ${cp}`;
+                resultadoDiv.innerHTML = `
+                    Envío fuera de la zona metropolitana (C.P. <strong>${cp}</strong>).<br>
+                    <a class="btn-wa-cotizacion" target="_blank" href="https://wa.me{encodeURIComponent(msgManual)}">📲 Cotizar flete foráneo por WhatsApp</a>
+                `;
+            }
+        }
+    }
+
+    btnCalcular.addEventListener("click", cotizarPorCP);
+    inputCP.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") cotizarPorCP();
+    });
+});
+// --- LIMPIEZA AUTOMÁTICA DE PLANTILLA VIEJA, IMÁGENES ROTAS Y FOOTER PROFESIONAL ---
+document.addEventListener("DOMContentLoaded", () => {
+    // 1. Eliminar imágenes rotas de la carpeta inexistente "pic/"
+    document.querySelectorAll('img[src*="pic/"]').forEach((img) => {
+        const contenedor = img.closest(".gallery1, .about1, .logo");
+        if (contenedor && contenedor.classList.contains("gallery1")) {
+            contenedor.remove();
+        } else {
+            img.style.display = "none";
+        }
+    });
+
+    // 2. Eliminar productos duplicados en la misma página y limpiar descripciones repetidas
+    const codigosVistos = new Set();
+    document.querySelectorAll(".shop1").forEach((tarjeta) => {
+        const titulo = tarjeta.querySelector("h2");
+        if (titulo) {
+            const match = titulo.innerText.match(/#\d+/);
+            if (match) {
+                const codigo = match[0];
+                if (codigosVistos.has(codigo)) {
+                    tarjeta.remove(); // Borra el mueble si está duplicado abajo
+                    return;
+                }
+                codigosVistos.add(codigo);
+            }
+        }
+
+        // Limpiar frases duplicadas dentro de la descripción del mueble
+        tarjeta.querySelectorAll("p, section").forEach((textoEl) => {
+            let txt = textoEl.innerHTML;
+            txt = txt.replace(/(Herrería plastica\.\s*Material:\s*MDF\.)\s*\1/gi, "$1");
+            textoEl.innerHTML = txt;
+        });
+    });
+
+    // 3. Reemplazar el Footer viejo (Lorem ipsum / Subscribe) por uno profesional de Mueblería González
+    const footerViejo = document.querySelector(".footer") || document.querySelector("footer");
+    if (footerViejo) {
+        footerViejo.className = "footer-profesional";
+        footerViejo.innerHTML = `
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>Mueblería González</h3>
+                    <p>Fabricantes directos de alacenas, roperos y muebles para el hogar. Calidad, resistencia y diseños personalizados al color que tú elijas.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Ubicación y Horarios</h3>
+                    <p>📍 <strong>José Bernardo Couto #121</strong>,<br>Col. México 1ra Sección, C.P. 57620,<br>Ciudad Nezahualcóyotl, Edo. Méx.</p>
+                    <p>🕒 <strong>Lunes a Domingo:</strong> 9:00 AM – 7:00 PM</p>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Contacto Directo</h3>
+                    <p>📲 <a href="https://wa.me" target="_blank">WhatsApp Ventas: 56-2212-2349</a></p>
+                    <p>📞 <a href="https://wa.me" target="_blank">WhatsApp Taller: 56-1843-4592</a></p>
+                    <p>🚚 Envíos a toda la CDMX y Área Metropolitana</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© ${new Date().getFullYear()} Mueblería González — Todos los derechos reservados.</p>
+            </div>
+        `;
+    }
+});
+// --- FUNCIONES INTERACTIVAS: BUSCADOR, FILTROS EN VIVO, VISOR DE FOTOS Y WHATSAPP FLOTANTE ---
+document.addEventListener("DOMContentLoaded", () => {
+    const shopSection = document.querySelector(".bg-shop");
+    const shopLinks = document.querySelector(".shop-links");
+    const productos = Array.from(document.querySelectorAll(".shop1"));
+
+    // 1. CREAR BARRA DE BÚSQUEDA Y BOTÓN "TODOS" EN LOS FILTROS
+    if (shopSection && shopLinks && productos.length > 0) {
+        const linksContainer = shopLinks.querySelector(".links");
+        if (linksContainer) {
+            // Agregar botón "TODOS" al principio
+            const btnTodos = document.createElement("a");
+            btnTodos.href = "#";
+            btnTodos.innerText = "Todos";
+            btnTodos.classList.add("activo");
+            linksContainer.prepend(btnTodos);
+
+            // Hacer que los botones filtren en vivo sin recargar página (si hay productos de esa categoría aquí)
+            linksContainer.querySelectorAll("a").forEach((enlace) => {
+                enlace.addEventListener("click", (e) => {
+                    const categoria = enlace.innerText.trim().toLowerCase();
+                    // Detectar si en la página actual existen muebles de esa categoría
+                    const hayCoincidencias = productos.some((p) => {
+                        const txt = p.innerText.toLowerCase();
+                        if (categoria === "todos") return true;
+                        if (categoria === "alacenas") return txt.includes("alacena");
+                        if (categoria === "roperos") return txt.includes("ropero");
+                        if (categoria === "varios") return !txt.includes("alacena") && !txt.includes("ropero");
+                        return false;
+                    });
+
+                    if (hayCoincidencias) {
+                        e.preventDefault();
+                        linksContainer.querySelectorAll("a").forEach((a) => a.classList.remove("activo"));
+                        enlace.classList.add("activo");
+                        filtrarCatalogo(categoria, document.getElementById("input-buscador-muebles")?.value || "");
+                    }
+                });
+            });
+        }
+
+        // Insertar barra de búsqueda debajo de los botones de categoría
+        const buscadorDiv = document.createElement("div");
+        buscadorDiv.className = "barra-buscador-catalogo";
+        buscadorDiv.innerHTML = `
+            <input type="text" id="input-buscador-muebles" placeholder="🔍 Buscar mueble por nombre, color, medida (ej. 1.40) o #código...">
+        `;
+        shopLinks.insertAdjacentElement("afterend", buscadorDiv);
+
+        // Mensaje por si no hay resultados
+        const sinResultados = document.createElement("div");
+        sinResultados.className = "sin-resultados-msg";
+        sinResultados.innerHTML = "😕 No encontramos muebles con esa búsqueda. ¡Recuerda que fabricamos sobre medida y al color que gustes!";
+        buscadorDiv.insertAdjacentElement("afterend", sinResultados);
+
+        const inputBuscador = document.getElementById("input-buscador-muebles");
+        let categoriaActiva = "todos";
+
+        function filtrarCatalogo(cat, texto) {
+            categoriaActiva = cat;
+            const query = texto.toLowerCase().trim();
+            let visibles = 0;
+
+            productos.forEach((tarjeta) => {
+                const contenido = tarjeta.innerText.toLowerCase();
+                let coincideCategoria = true;
+
+                if (cat === "alacenas") coincideCategoria = contenido.includes("alacena");
+                else if (cat === "roperos") coincideCategoria = contenido.includes("ropero");
+                else if (cat === "varios") coincideCategoria = !contenido.includes("alacena") && !contenido.includes("ropero");
+
+                const coincideTexto = query === "" || contenido.includes(query);
+
+                if (coincideCategoria && coincideTexto) {
+                    tarjeta.style.display = "flex";
+                    visibles++;
+                } else {
+                    tarjeta.style.display = "none";
+                }
+            });
+
+            sinResultados.style.display = visibles === 0 ? "block" : "none";
+        }
+
+        inputBuscador.addEventListener("input", (e) => {
+            filtrarCatalogo(categoriaActiva, e.target.value);
+        });
+    }
+
+    // 2. CREAR VISOR DE FOTOS AMPLIADAS AL HACER CLIC EN LA IMAGEN
+    const modal = document.createElement("div");
+    modal.className = "modal-visor-foto";
+    modal.innerHTML = `
+        <div class="modal-visor-contenido">
+            <button class="modal-visor-cerrar" title="Cerrar">&times;</button>
+            <img id="modal-img-grande" src="" alt="Vista previa del mueble">
+            <div class="modal-visor-info">
+                <h3 id="modal-titulo-mueble"></h3>
+                <p id="modal-desc-mueble"></p>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    const modalImg = document.getElementById("modal-img-grande");
+    const modalTitulo = document.getElementById("modal-titulo-mueble");
+    const modalDesc = document.getElementById("modal-desc-mueble");
+    const btnCerrarModal = modal.querySelector(".modal-visor-cerrar");
+
+    productos.forEach((tarjeta) => {
+        const cajaImg = tarjeta.querySelector(".shop-image");
+        const img = tarjeta.querySelector(".shop-image img");
+        if (cajaImg && img) {
+            cajaImg.addEventListener("click", () => {
+                modalImg.src = img.src;
+                modalTitulo.innerText = tarjeta.querySelector("h2")?.innerText || "";
+                const precio = tarjeta.querySelector("article")?.childNodes[0]?.nodeValue || "";
+                modalDesc.innerText = `Precio: ${precio.trim()} — Toca fuera para cerrar`;
+                modal.style.display = "flex";
+            });
+        }
+    });
+
+    btnCerrarModal.addEventListener("click", () => (modal.style.display = "none"));
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.style.display = "none";
+    });
+
+    // 3. BOTÓN FLOTANTE DE WHATSAPP SIEMPRE VISIBLE
+    const btnFlotante = document.createElement("a");
+    btnFlotante.href = "https://wa.me" + encodeURIComponent("Hola Mueblería González, vengo de su página web y me gustaría pedir información.");
+    btnFlotante.target = "_blank";
+    btnFlotante.rel = "noopener noreferrer";
+    btnFlotante.className = "whatsapp-flotante";
+    btnFlotante.innerHTML = `💬 <span>¿Dudas? Escríbenos</span>`;
+    document.body.appendChild(btnFlotante);
+});
+
+
+
+
+
+
