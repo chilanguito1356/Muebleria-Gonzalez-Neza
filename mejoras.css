@@ -203,6 +203,8 @@ header {
     position: relative;
     max-width: 750px;
     width: 100%;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
     background: #181a1f;
     border: 1.5px solid #c7a17a;
     border-radius: 24px;
@@ -219,7 +221,7 @@ header {
 
 .modal-visor-contenido img {
     width: 100%;
-    max-height: 65vh;
+    max-height: 55vh;
     object-fit: contain;
     border-radius: 16px;
     background: #0f1114;
@@ -234,6 +236,15 @@ header {
     color: #c7a17a;
     font-size: 1.4rem;
     margin-bottom: 6px;
+}
+
+.modal-visor-info p {
+    max-width: 60ch;
+    margin: 0 auto;
+    color: #e7e7e7;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    white-space: pre-line;
 }
 
 .modal-visor-cerrar {

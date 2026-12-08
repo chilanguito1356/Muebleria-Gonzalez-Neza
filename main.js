@@ -57,33 +57,6 @@ function aumentarPrecio(textoPrecio, incremento = 300) {
 document.addEventListener("DOMContentLoaded", () => {
     const productos = document.querySelectorAll(".shop1");
 
-    const coleccionesAlacenas = [
-        "París", "Milán", "Venecia", "Florencia", "Madrid", "Barcelona", "Sevilla",
-        "Lisboa", "Oporto", "Viena", "Praga", "Mónaco", "Niza", "Ginebra", "Zúrich",
-        "Bruselas", "Ámsterdam", "Dublín", "Edimburgo", "Atenas", "Santorini",
-        "Estambul", "Dubái", "Tokio", "Kioto", "Montreal", "Vancouver", "Boston",
-        "Verona", "Nápoles", "Turín", "Bolonia", "Toledo", "Granada", "Valencia"
-    ];
-
-    const coleccionesRoperos = [
-        "Roma Imperial", "Nórdico Oslo", "Madrid Real", "Berlín", "Múnich",
-        "Estocolmo", "Copenhague", "Helsinki", "Londres", "Oxford", "Cambridge",
-        "Versalles", "Burdeos", "Toulouse", "Valdivia", "Bogotá", "Cartagena",
-        "Mendoza", "Córdoba", "Montevideo", "San Sebastián", "Bilbao", "Málaga",
-        "Palermo", "Génova", "Salzburgo", "Cracovia", "Varsovia", "Budapest"
-    ];
-
-    const coleccionesVarios = [
-        "Sevilla", "Dubái", "Hollywood", "Versalles", "Toscana", "Provenza",
-        "Andalucía", "Cataluña", "Baviera", "Lombardía", "Normandía", "Bretaña",
-        "Siena", "Capri", "Ibiza", "Mallorca", "Cannes", "Biarritz", "Lugano"
-    ];
-
-    let idxAlacena = 0;
-    let idxRopero = 0;
-    let idxVarios = 0;
-    const nombresUsados = new Set();
-
     productos.forEach((producto) => {
         const tituloEl = producto.querySelector("h2");
         const precioEl = producto.querySelector("article");
@@ -91,32 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!tituloEl) return;
 
-        // 1. Actualizar nombres únicos
-        let textoOriginal = tituloEl.innerText.trim();
-        const matchCodigo = textoOriginal.match(/#\d+/);
-        const codigo = matchCodigo ? matchCodigo[0] : "";
-        let nombreFinal = "";
-
-        if (/alacena/i.test(textoOriginal)) {
-            let col = coleccionesAlacenas[idxAlacena % coleccionesAlacenas.length];
-            idxAlacena++;
-            nombreFinal = `Alacena ${col}${codigo ? " " + codigo : ""}`;
-        } else if (/ropero|roero/i.test(textoOriginal)) {
-            let col = coleccionesRoperos[idxRopero % coleccionesRoperos.length];
-            idxRopero++;
-            nombreFinal = `Ropero ${col}${codigo ? " " + codigo : ""}`;
-        } else {
-            let tipoBase = textoOriginal.replace(/#\d+/g, "").trim();
-            let col = coleccionesVarios[idxVarios % coleccionesVarios.length];
-            idxVarios++;
-            nombreFinal = `${tipoBase} ${col}${codigo ? " " + codigo : ""}`;
-        }
-
-        if (nombresUsados.has(nombreFinal) && codigo) {
-            nombreFinal = `${nombreFinal} Edición Especial`;
-        }
-        nombresUsados.add(nombreFinal);
-        tituloEl.innerText = nombreFinal;
+        const nombreFinal = tituloEl.innerText.trim();
         const imagenProducto = producto.querySelector(".shop-image img");
         if (imagenProducto && !imagenProducto.alt) {
             imagenProducto.alt = nombreFinal;
@@ -331,7 +279,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // Limpiar frases duplicadas dentro de la descripción del mueble
         tarjeta.querySelectorAll("p, section").forEach((textoEl) => {
             let txt = textoEl.innerHTML;
-            txt = txt.replace(/(Herrería plastica\.\s*Material:\s*MDF\.)\s*\1/gi, "$1");
+            txt = txt.replace(
+                /(<span class="material-herraje">Material:\s*MDF de 12MM y Herraje de Aluminio\.<\/span>)(?:\s*<br\s*\/?>\s*)*\1/gi,
+                "$1"
+            );
             textoEl.innerHTML = txt;
         });
     });
@@ -484,6 +435,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalDesc = document.getElementById("modal-desc-mueble");
     const btnCerrarModal = modal.querySelector(".modal-visor-cerrar");
 
+    function crearDescripcionGeneral(nombreProducto, detalles) {
+        const nombre = nombreProducto.toLowerCase();
+        let introduccion = "Una pieza funcional y atractiva que complementa tu hogar y ayuda a mantener tus espacios organizados.";
+
+        if (/\b(alacena|despencero|barrita)\b/.test(nombre)) {
+            introduccion = "Renueva tu cocina con una pieza funcional y atractiva, pensada para aprovechar mejor el espacio y mantener organizados tus artículos de uso diario.";
+        } else if (/\bropero\b/.test(nombre)) {
+            introduccion = "Dale orden a tu habitación con un ropero práctico y elegante, ideal para organizar prendas y accesorios y aprovechar el espacio disponible.";
+        } else if (/\btocador\b/.test(nombre)) {
+            introduccion = "Crea un rincón especial para tu rutina con un tocador funcional que te permite mantener tus productos personales organizados y a la mano.";
+        } else if (/\bzapatera\b/.test(nombre)) {
+            introduccion = "Mantén tu calzado organizado y tu hogar despejado con una zapatera práctica que aprovecha el espacio.";
+        } else if (/\b(cómoda|comoda|cajonera)\b/.test(nombre)) {
+            introduccion = "Suma espacio de guardado y orden a tu hogar con una cómoda versátil para ropa y objetos personales.";
+        } else if (/\bmesa\b/.test(nombre)) {
+            introduccion = "Complementa tu hogar con una mesa funcional y versátil para compartir momentos o acompañar tus actividades diarias.";
+        }
+
+        return `${introduccion}${detalles ? ` ${detalles}` : ""}`;
+    }
+
     productos.forEach((tarjeta) => {
         const cajaImg = tarjeta.querySelector(".shop-image");
         const img = tarjeta.querySelector(".shop-image img");
@@ -491,8 +463,24 @@ document.addEventListener("DOMContentLoaded", () => {
             cajaImg.addEventListener("click", () => {
                 modalImg.src = img.src;
                 modalTitulo.innerText = tarjeta.querySelector("h2")?.innerText || "";
+                const nombreProducto = modalTitulo.innerText.replace(/\s+#\S+$/, "").trim();
+                const detalles = tarjeta.querySelector("p")?.innerText
+                    .replace(/El costo de envío a domicilio se cotiza mediante el código postal/gi, "")
+                    .replace(/🔵\s*color que gustes\s*🔵/gi, "Color disponible a tu gusto.")
+                    .replace(/[🔵🟨✨]/gu, " ")
+                    .replace(/Material:\s*MDF de 12MM y Herraje de Aluminio\./gi, "Fabricada en MDF de 12 mm con herraje de aluminio.")
+                    .replace(/Medidas\s*:/gi, "Medidas:")
+                    .replace(/son dos pizas?/gi, "Se entrega en dos piezas.")
+                    .replace(/viene en 1 piezas?/gi, "Se entrega en una pieza.")
+                    .replace(/viene en 2 piezas?/gi, "Se entrega en dos piezas.")
+                    .replace(/viene en tres piezas/gi, "Se entrega en tres piezas.")
+                    .replace(/\s+/g, " ")
+                    .replace(/([a-z0-9])\s+(Se entrega en (?:una|dos|tres) piezas\.)/gi, "$1. $2")
+                    .trim();
                 const precio = tarjeta.querySelector("article")?.childNodes[0]?.nodeValue || "";
-                modalDesc.innerText = `Precio: ${precio.trim()} — Toca fuera para cerrar`;
+                const descripcion = tarjeta.dataset.description?.trim()
+                    || crearDescripcionGeneral(nombreProducto, detalles);
+                modalDesc.innerText = `${descripcion}\nPrecio: ${precio.trim()}`;
                 modal.style.display = "flex";
             });
         }
