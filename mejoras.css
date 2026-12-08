@@ -321,3 +321,36 @@ header {
         gap: 25px !important;
     }
 }
+
+@media (max-width: 600px) {
+    .home-section {
+        padding: 36px 16px !important;
+        gap: 20px !important;
+    }
+
+    .home-section .home-content,
+    .home-section .cotizador-envio-box {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .home-section .home-content {
+        text-align: center;
+    }
+
+    .home-section .home-content .home-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .cotizador-envio-box {
+        padding: 20px;
+    }
+
+    .cotizador-envio-box h3 {
+        flex-wrap: wrap;
+    }
+}
