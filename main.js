@@ -38,22 +38,6 @@ window.onload = () => {
     }
 };
 
-// Función para sumar $300 pesos y formatear con punto de miles (ej. $5.000 -> $5.300)
-function aumentarPrecio(textoPrecio, incremento = 300) {
-    // Extrae solo los dígitos del texto (ej. "$5.000" -> 5000)
-    let soloNumeros = textoPrecio.replace(/[^\d]/g, "");
-    if (!soloNumeros) return textoPrecio;
-
-    // Corrige errores de dedo como "$9.7000" (lo ajusta a 9700 si pasa de 50,000)
-    let valor = parseInt(soloNumeros, 10);
-    if (valor > 50000) {
-        valor = Math.round(valor / 10);
-    }
-
-    let nuevoValor = valor + incremento;
-    return "$" + nuevoValor.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
 document.addEventListener("DOMContentLoaded", () => {
     const productos = document.querySelectorAll(".shop1");
 
@@ -70,26 +54,17 @@ document.addEventListener("DOMContentLoaded", () => {
             imagenProducto.alt = nombreFinal;
         }
 
-        // 2. Sumar $300 al precio principal y al precio tachado
+        // 2. Mostrar y usar exactamente el precio escrito en cada tarjeta
         let precioActualTexto = "";
         if (precioEl) {
-            // Toma solo el nodo de texto del precio principal (sin mezclar el <span> tachado)
             let nodoPrecio = precioEl.childNodes[0];
             if (nodoPrecio && nodoPrecio.nodeType === Node.TEXT_NODE) {
-                precioActualTexto = aumentarPrecio(nodoPrecio.nodeValue.trim(), 300);
-                nodoPrecio.nodeValue = precioActualTexto + " ";
+                precioActualTexto = nodoPrecio.nodeValue.trim();
             }
         }
 
         if (tachadoEl && tachadoEl.innerText.includes("$")) {
-            let nuevoTachado = aumentarPrecio(tachadoEl.innerText.trim(), 300);
-            // Asegura que el precio tachado nunca sea menor al precio de venta
-            let numActual = parseInt(precioActualTexto.replace(/[^\d]/g, ""), 10) || 0;
-            let numTachado = parseInt(nuevoTachado.replace(/[^\d]/g, ""), 10) || 0;
-            if (numTachado <= numActual) {
-                nuevoTachado = aumentarPrecio(precioActualTexto, 300);
-            }
-            tachadoEl.innerText = nuevoTachado;
+            tachadoEl.innerText = tachadoEl.innerText.trim();
         }
 
         // 3. Crear o actualizar el botón de WhatsApp con el nuevo precio
