@@ -1,0 +1,374 @@
+/* ==========================================================
+   CATÁLOGO: cuadrícula uniforme, fotos 4/3, botón al fondo
+   ========================================================== */
+
+/* Header normal (no tapa la primera fila) */
+header {
+    position: relative !important;
+    height: auto !important;
+    padding: 15px 40px !important;
+    margin-bottom: 30px !important;
+}
+.bg-shop { margin-top: 20px !important; }
+
+/* Ocultar tarjetas filtradas (lo usa catalogo.js con el atributo hidden) */
+.shop1[hidden] { display: none !important; }
+
+/* Contenedor único: 4 columnas en escritorio ancho, 3 en laptop, 2 en tablet, 1 en móvil */
+.bg-shop .shop-flex,
+.shop-flex,
+.bg-shop .productos-grid,
+.productos-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 30px !important;
+    align-items: stretch !important;
+    width: 100% !important;
+}
+@media (max-width: 1399px) { .bg-shop .shop-flex, .shop-flex, .productos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 991px)  { .bg-shop .shop-flex, .shop-flex, .productos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 20px !important; } }
+@media (max-width: 575px)  { .bg-shop .shop-flex, .shop-flex, .productos-grid { grid-template-columns: 1fr !important; gap: 25px !important; } }
+
+/* Tarjeta: flex vertical, el botón siempre queda abajo */
+.shop-flex .shop1 {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    background-color: #181a1d;
+    padding: 20px;
+    border-radius: 25px;
+    border: 1px solid #2e3238;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.shop-flex .shop1:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(199, 161, 122, 0.25);
+}
+.shop-flex .shop1 h2 { color: #c7a17a !important; }
+.shop-flex .producto-desc { flex: 1 1 auto; }   /* absorbe el espacio sobrante */
+
+/* Foto: mismo tamaño siempre (4/3) y badge arriba a la derecha */
+.shop-flex .shop1 .shop-image {
+    position: relative !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+    padding: 0 !important;
+    margin-bottom: 15px;
+    border-radius: 20px !important;
+    background: #0f1114;
+    cursor: zoom-in !important;
+}
+.shop-flex .shop1 .shop-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+}
+.shop-flex .shop-image .price {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    z-index: 10;
+    background: rgba(18, 20, 23, 0.85);
+}
+
+/* Botón WhatsApp (píldora) siempre al fondo */
+.btn-whatsapp-mueble {
+    display: block !important;
+    width: 100%;
+    margin-top: auto !important;
+    padding: 12px 20px;
+    background-color: #25D366 !important;
+    color: #ffffff !important;
+    text-align: center;
+    text-decoration: none !important;
+    font-weight: bold;
+    font-size: 15px;
+    border-radius: 50px !important;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+}
+.btn-whatsapp-mueble:hover {
+    background-color: #1ebe5d !important;
+    transform: scale(1.03);
+    box-shadow: 0 6px 18px rgba(37, 211, 102, 0.6);
+}
+.producto-precio { margin: 8px 0 4px; }
+
+/* --- ESTILO DEL NUEVO FOOTER PROFESIONAL --- */
+.footer-profesional {
+    background: linear-gradient(180deg, #121417 0%, #0b0c0e 100%) !important;
+    border-top: 2px solid rgba(199, 161, 122, 0.35) !important;
+    color: #d1d5db !important;
+    padding: 50px 6% 25px !important;
+    margin-top: 60px !important;
+    width: 100% !important;
+    height: auto !important;
+}
+
+.footer-grid {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 35px;
+    padding-bottom: 35px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-col h3 {
+    color: #c7a17a !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 15px !important;
+}
+
+.footer-col p {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    color: #b0b5bd !important;
+    margin-bottom: 10px !important;
+}
+
+.footer-col a {
+    color: #25D366 !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    transition: opacity 0.2s ease;
+}
+
+.footer-col a:hover {
+    opacity: 0.8;
+    text-decoration: underline !important;
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 20px;
+    font-size: 13px;
+    color: #7a808a;
+}
+/* --- 1. BARRA DE BÚSQUEDA Y FILTROS --- */
+.barra-buscador-catalogo {
+    width: 100%;
+    max-width: 550px;
+    margin: 20px auto 30px auto;
+    position: relative;
+}
+
+.barra-buscador-catalogo input {
+    width: 100%;
+    padding: 14px 22px;
+    border-radius: 50px;
+    border: 1.5px solid rgba(199, 161, 122, 0.5);
+    background-color: #16181c;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.barra-buscador-catalogo input:focus {
+    border-color: #c7a17a;
+    box-shadow: 0 6px 22px rgba(199, 161, 122, 0.25);
+}
+
+.sin-resultados-msg {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    color: #c7a17a;
+    font-size: 1.2rem;
+    background: #16181c;
+    border-radius: 20px;
+    border: 1px dashed rgba(199, 161, 122, 0.4);
+    margin: 20px auto;
+    max-width: 600px;
+}
+
+.modal-visor-foto {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background-color: rgba(10, 12, 15, 0.92);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-visor-contenido {
+    position: relative;
+    max-width: 750px;
+    width: 100%;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: #181a1f;
+    border: 1.5px solid #c7a17a;
+    border-radius: 24px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    animation: zoomEntrada 0.25s ease;
+}
+
+@keyframes zoomEntrada {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-visor-contenido img {
+    width: 100%;
+    max-height: 55vh;
+    object-fit: contain;
+    border-radius: 16px;
+    background: #0f1114;
+}
+
+.modal-visor-info {
+    margin-top: 15px;
+    color: #ffffff;
+}
+
+.modal-visor-info h3 {
+    color: #c7a17a;
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+}
+
+.modal-visor-info p {
+    max-width: 60ch;
+    margin: 0 auto;
+    color: #e7e7e7;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.modal-visor-cerrar {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #c7a17a;
+    color: #121417;
+    font-size: 22px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* --- 3. BOTÓN FLOTANTE DE WHATSAPP --- */
+.whatsapp-flotante {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #25D366, #1da851);
+    color: #ffffff !important;
+    padding: 13px 20px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none !important;
+    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.45);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.whatsapp-flotante:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 12px 30px rgba(37, 211, 102, 0.65);
+}
+
+@media (max-width: 600px) {
+    .whatsapp-flotante span {
+        display: none; /* En celular deja solo el ícono redondo para no estorbar */
+    }
+    .whatsapp-flotante {
+        padding: 15px;
+        bottom: 18px;
+        right: 18px;
+    }
+}
+@media (max-width: 600px) {
+    .home-section {
+        padding: 36px 16px !important;
+        gap: 20px !important;
+    }
+
+    .home-section .home-content,
+    .home-section .cotizador-envio-box {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .home-section .home-content {
+        text-align: center;
+    }
+
+    .home-section .home-content .home-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .cotizador-envio-box {
+        padding: 20px;
+    }
+
+    .cotizador-envio-box h3 {
+        flex-wrap: wrap;
+    }
+}
+
+/* Ajuste uniforme de cuadrícula e imágenes sin espacios vacíos */
+.productos-grid,
+.bg-shop .shop-flex {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important;
+    gap: 24px !important;
+    align-items: stretch !important;
+}
+
+.shop-flex .shop1,
+.producto-card {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+}
+
+.shop1 .shop-image {
+    width: 100% !important;
+    height: 320px !important;
+    padding: 0 !important;
+    margin-bottom: 15px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+}
+
+.shop1 .shop-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+}
