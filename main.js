@@ -128,12 +128,16 @@ document.addEventListener("DOMContentLoaded", () => {
         <h3>🚚 Cotiza tu Envío al Instante</h3>
         <p>Enviamos desde nuestro taller en <strong>Nezahualcóyotl (C.P. 57620)</strong> a toda la CDMX y Área Metropolitana. Ingresa tu código postal para calcular el costo de flete ($25 MXN/km):</p>
         <div class="cotizador-form">
+            <label class="cotizador-cp-label" for="input-cp-cliente">Pegue aquí su código postal</label>
             <input type="text" id="input-cp-cliente" maxlength="5" placeholder="Ej. 09040" inputmode="numeric">
             <button type="button" id="btn-calcular-envio">Calcular</button>
         </div>
         <div id="resultado-envio" class="cotizador-resultado"></div>
     `;
-    homeSection.appendChild(box);
+    const columnaCotizador = document.createElement("div");
+    columnaCotizador.className = "home-aside";
+    columnaCotizador.appendChild(box);
+    homeSection.appendChild(columnaCotizador);
 
     const inputCP = document.getElementById("input-cp-cliente");
     const btnCalcular = document.getElementById("btn-calcular-envio");
