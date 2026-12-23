@@ -263,6 +263,92 @@ body {
     max-width: 600px;
 }
 
+.sin-resultados-msg.con-sugerencias {
+    padding: 14px 18px;
+    margin: 12px auto;
+    font-size: 1rem;
+}
+
+.sin-resultados-msg.con-sugerencias a {
+    color: #ff2d95;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.sin-resultados-msg.con-vista-previa {
+    max-width: 1100px;
+}
+
+.catalogo-preview-frame {
+    display: block;
+    width: 100%;
+    height: 170px;
+    margin-top: 14px;
+    border: 0;
+    border-radius: 14px;
+    background: #10051b;
+}
+
+@media (max-width: 575px) {
+    .catalogo-preview-frame {
+        height: 260px;
+    }
+}
+
+body.catalogo-preview {
+    min-height: 0 !important;
+    margin: 0 !important;
+    background: #10051b !important;
+}
+
+body.catalogo-preview > :not(#shop),
+body.catalogo-preview #shop > :not(#productos-grid) {
+    display: none !important;
+}
+
+body.catalogo-preview #shop {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    background: transparent !important;
+}
+
+body.catalogo-preview #productos-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 150px)) !important;
+    justify-content: center;
+    gap: 8px !important;
+    width: 100% !important;
+}
+
+body.catalogo-preview #productos-grid > .producto-card {
+    display: block !important;
+    width: 100% !important;
+    height: 110px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.catalogo-preview #productos-grid > .producto-card > :not(.shop-image),
+body.catalogo-preview .producto-card .shop-image .social,
+body.catalogo-preview .producto-card .shop-image .price {
+    display: none !important;
+}
+
+body.catalogo-preview .producto-card .shop-image,
+body.catalogo-preview .producto-card .shop-image img {
+    display: block !important;
+    width: 100% !important;
+    height: 110px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    object-fit: cover;
+}
+
 .modal-visor-foto {
     display: none;
     position: fixed;
@@ -502,13 +588,56 @@ body {
     box-shadow: none;
 }
 
-.home-aside .cotizador-envio-box h3 {
+.cotizador-catalogo {
+    width: min(900px, 92%);
+    margin: 24px auto;
+    padding: 24px;
+    background: #10051b;
+    border: 1px solid #2e2039;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+}
+
+.cotizador-catalogo .cotizador-envio-box {
+    flex: initial;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.home-aside .cotizador-envio-box h3,
+.cotizador-catalogo .cotizador-envio-box h3 {
     background: linear-gradient(to bottom, #ffe066, #ff7a59 45%, #ff2d95 70%, #9b1fff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 0 6px #ff2d95);
+}
+
+.home-aside .cotizador-envio-box h3 {
+    font-size: 30px;
+}
+
+.home-aside .cotizador-envio-box p {
+    font-size: 17px;
+}
+
+.home-aside .cotizador-cp-label {
+    font-size: 20px;
+}
+
+.home-aside .cotizador-form input {
+    font-size: 19px;
+}
+
+.home-aside .cotizador-form button {
+    font-size: 18px;
 }
 
 .cotizador-form {
@@ -540,7 +669,7 @@ body {
 
 .home-custom-furniture h3 {
     margin-bottom: 8px;
-    font-size: 1.6rem;
+    font-size: 30px;
     line-height: 1.2;
     background: linear-gradient(to bottom, #ffe066, #ff7a59 45%, #ff2d95 70%, #9b1fff);
     -webkit-background-clip: text;
@@ -554,7 +683,7 @@ body {
     max-width: 900px;
     margin: 0 auto 10px;
     color: #d1d5db;
-    font-size: 13px;
+    font-size: 17px;
     line-height: 1.5;
 }
 
@@ -564,6 +693,81 @@ body {
 
 .home-custom-furniture strong {
     color: #ffffff;
+}
+
+.letrero-led {
+    position: relative;
+    overflow: hidden;
+    width: min(1200px, 92%);
+    margin: 0 auto;
+    padding: 12px 0;
+    background-color: #0b0b0b;
+    border: 2px solid #2a2a2a;
+    border-radius: 8px;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9);
+}
+
+.letrero-led::after {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 1px);
+    background-size: 4px 4px;
+    content: "";
+    pointer-events: none;
+}
+
+.letrero-pista {
+    display: flex;
+    width: max-content;
+    animation: desplazar-led 16s linear infinite;
+}
+
+.letrero-led:hover .letrero-pista {
+    animation-play-state: paused;
+}
+
+.letrero-pista span {
+    padding-right: 4rem;
+    color: #00eaff;
+    font-family: "DotGothic16", monospace;
+    font-size: clamp(1rem, 2.4vw, 1.5rem);
+    letter-spacing: 3px;
+    text-shadow:
+        0 0 3px #ffffff,
+        0 0 8px #00eaff,
+        0 0 18px #00cfff,
+        0 0 32px #008cff,
+        0 0 48px rgba(0, 191, 255, 0.9);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+@keyframes desplazar-led {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .letrero-pista {
+        width: 100%;
+        justify-content: center;
+        animation: none;
+    }
+
+    .letrero-pista span {
+        padding: 0 12px;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .letrero-pista span[aria-hidden="true"] {
+        display: none;
+    }
 }
 
 .home-section {
@@ -600,7 +804,7 @@ body {
 
 .home-section .home-content h1 {
     margin-bottom: 8px;
-    font-size: 2.3rem;
+    font-size: 30px;
     line-height: 1.08;
     background: linear-gradient(to bottom, #ffe066, #ff7a59 45%, #ff2d95 70%, #9b1fff);
     -webkit-background-clip: text;
@@ -612,7 +816,7 @@ body {
 
 .home-section .home-content p {
     margin-bottom: 10px;
-    font-size: 13px;
+    font-size: 17px;
     line-height: 1.45;
 }
 
@@ -637,8 +841,13 @@ body {
         padding: 18px 16px;
     }
 
+    .cotizador-catalogo {
+        width: calc(100% - 32px);
+        padding: 20px;
+    }
+
     .home-custom-furniture h3 {
-        font-size: 1.35rem;
+        font-size: 30px;
     }
 
     .home-section .home-content,
@@ -647,7 +856,7 @@ body {
     }
 
     .home-section .home-content h1 {
-        font-size: 1.9rem;
+        font-size: 30px;
     }
 }
 

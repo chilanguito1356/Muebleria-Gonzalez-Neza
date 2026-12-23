@@ -1,4 +1,9 @@
 const TELEFONO_WHATSAPP = "525622122349";
+const vistaPreviaCatalogo = new URLSearchParams(window.location.search).get("vista") === "previa";
+
+if (vistaPreviaCatalogo) {
+    document.body.classList.add("catalogo-preview");
+}
 
 function crearEnlaceWhatsApp(mensaje, telefono = TELEFONO_WHATSAPP) {
     return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
@@ -84,149 +89,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-// --- COTIZADOR INFALIBLE DE ENVÍO POR CÓDIGO POSTAL (ORIGEN: C.P. 57620) ---
-document.addEventListener("DOMContentLoaded", () => {
-    const homeSection = document.querySelector(".home-section");
-    if (!homeSection) return;
-
-    // Coordenadas de Mueblería González (C.P. 57620, Col. México 1ra Secc, Nezahualcóyotl)
-    const ORIGEN_LAT = 19.3935;
-    const ORIGEN_LON = -99.0355;
-    const TARIFA_POR_KM = 25;
-    const ENVIO_MINIMO = 150;
-
-    // Respaldo de zonas CDMX y Edo. Méx. por los primeros 2 o 3 dígitos del C.P.
-    const zonasRespaldo = {
-        "57": { nombre: "Nezahualcóyotl, Edo. Méx.", lat: 19.4006, lon: -99.0148 },
-        "09": { nombre: "Iztapalapa, CDMX", lat: 19.3574, lon: -99.0671 },
-        "08": { nombre: "Iztacalco, CDMX", lat: 19.3953, lon: -99.0977 },
-        "15": { nombre: "Venustiano Carranza, CDMX", lat: 19.4304, lon: -99.0962 },
-        "03": { nombre: "Benito Juárez, CDMX", lat: 19.3806, lon: -99.1611 },
-        "06": { nombre: "Cuauhtémoc, CDMX", lat: 19.4326, lon: -99.1432 },
-        "04": { nombre: "Coyoacán, CDMX", lat: 19.3467, lon: -99.1617 },
-        "07": { nombre: "Gustavo A. Madero, CDMX", lat: 19.4839, lon: -99.1134 },
-        "11": { nombre: "Miguel Hidalgo, CDMX", lat: 19.4342, lon: -99.2002 },
-        "02": { nombre: "Azcapotzalco, CDMX", lat: 19.4841, lon: -99.1844 },
-        "01": { nombre: "Álvaro Obregón, CDMX", lat: 19.3587, lon: -99.2033 },
-        "14": { nombre: "Tlalpan, CDMX", lat: 19.2889, lon: -99.1671 },
-        "16": { nombre: "Xochimilco, CDMX", lat: 19.2636, lon: -99.1047 },
-        "13": { nombre: "Tláhuac, CDMX", lat: 19.2704, lon: -99.0048 },
-        "10": { nombre: "Magdalena Contreras, CDMX", lat: 19.3051, lon: -99.2422 },
-        "05": { nombre: "Cuajimalpa, CDMX", lat: 19.3575, lon: -99.2997 },
-        "12": { nombre: "Milpa Alta, CDMX", lat: 19.1916, lon: -99.0231 },
-        "56": { nombre: "Chimalhuacán / Los Reyes / Texcoco, Edo. Méx.", lat: 19.4167, lon: -98.9500 },
-        "55": { nombre: "Ecatepec / Tecámac, Edo. Méx.", lat: 19.6018, lon: -99.0507 },
-        "54": { nombre: "Tlalnepantla / Cuautitlán, Edo. Méx.", lat: 19.5384, lon: -99.1953 },
-        "53": { nombre: "Naucalpan, Edo. Méx.", lat: 19.4752, lon: -99.2377 },
-        "52": { nombre: "Huixquilucan / Lerma, Edo. Méx.", lat: 19.3608, lon: -99.3503 },
-        "50": { nombre: "Toluca, Edo. Méx.", lat: 19.2826, lon: -99.6557 }
-    };
-
-    const box = document.createElement("div");
-    box.className = "cotizador-envio-box";
-    box.innerHTML = `
-        <h3>🚚 Cotiza tu Envío al Instante</h3>
-        <p>Enviamos desde nuestro taller en <strong>Nezahualcóyotl (C.P. 57620)</strong> a toda la CDMX y Área Metropolitana. Ingresa tu código postal para calcular el costo de flete ($25 MXN/km):</p>
-        <div class="cotizador-form">
-            <label class="cotizador-cp-label" for="input-cp-cliente">Pegue aquí su código postal</label>
-            <input type="text" id="input-cp-cliente" maxlength="5" placeholder="Ej. 09040" inputmode="numeric">
-            <button type="button" id="btn-calcular-envio">Calcular</button>
-        </div>
-        <div id="resultado-envio" class="cotizador-resultado"></div>
-    `;
-    const columnaCotizador = document.createElement("div");
-    columnaCotizador.className = "home-aside";
-    columnaCotizador.appendChild(box);
-    homeSection.appendChild(columnaCotizador);
-
-    const inputCP = document.getElementById("input-cp-cliente");
-    const btnCalcular = document.getElementById("btn-calcular-envio");
-    const resultadoDiv = document.getElementById("resultado-envio");
-
-    function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
-        const R = 6371;
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a =
-            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        // Ajuste 1.32 para ruta real por calles y avenidas
-        return R * c * 1.32;
-    }
-
-    function mostrarResultado(cp, nombreLugar, destLat, destLon) {
-        const kmEstimados = Math.max(1, Math.round(calcularDistanciaKm(ORIGEN_LAT, ORIGEN_LON, destLat, destLon)));
-        let costoEnvio = kmEstimados * TARIFA_POR_KM;
-        if (costoEnvio < ENVIO_MINIMO) costoEnvio = ENVIO_MINIMO;
-
-        const costoFormateado = "$" + costoEnvio.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        const msgWA = `Hola Mueblería González, coticé mi envío en su página al C.P. ${cp} (${nombreLugar}) por aprox. ${costoFormateado} MXN (${kmEstimados} km). Me gustaría confirmar disponibilidad.`;
-
-        resultadoDiv.innerHTML = `
-            📍 Destino: <strong>${nombreLugar} (C.P. ${cp})</strong><br>
-            🛣️ Distancia aprox.: <strong>${kmEstimados} km</strong> ($25/km)<br>
-            <span class="precio-envio-destacado">Envío estimado: ${costoFormateado} MXN</span>
-            <a class="btn-wa-cotizacion" target="_blank" rel="noopener noreferrer" href="${crearEnlaceWhatsApp(msgWA)}">📲 Confirmar flete por WhatsApp</a>
-        `;
-    }
-
-    async function cotizarPorCP() {
-        const cp = inputCP.value.trim();
-        resultadoDiv.style.display = "block";
-
-        if (!/^\d{5}$/.test(cp)) {
-            resultadoDiv.innerHTML = "⚠️ Por favor ingresa un Código Postal válido de <strong>5 dígitos</strong>.";
-            return;
-        }
-
-        if (cp === "57620") {
-            resultadoDiv.innerHTML = `
-                📍 <strong>Col. México 1ra Sección, Nezahualcóyotl</strong><br>
-                <span class="precio-envio-destacado">$150 MXN (Flete local)</span>
-                ¡Estás en nuestra misma zona! También puedes pasar a recoger sin costo.
-            `;
-            return;
-        }
-
-        resultadoDiv.innerHTML = "⏳ Calculando distancia desde C.P. 57620...";
-
-        try {
-            // 1. Consulta en OpenStreetMap (Nominatim) para México
-            const urlOSM = `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(cp)}&country=Mexico&format=jsonv2&limit=1`;
-            const respuesta = await fetch(urlOSM);
-            const datos = await respuesta.json();
-
-            if (datos && datos.length > 0) {
-                const lugar = datos[0];
-                // Limpia el nombre largo para mostrar solo colonia/alcaldía/estado
-                const partesNombre = lugar.display_name.split(",").slice(0, 3).join(",");
-                mostrarResultado(cp, partesNombre, parseFloat(lugar.lat), parseFloat(lugar.lon));
-                return;
-            }
-            throw new Error("No encontrado en OSM");
-        } catch (error) {
-            // 2. Si OSM falla o no tiene ese C.P., usa nuestro mapa local por zona
-            const prefijo = cp.substring(0, 2);
-            if (zonasRespaldo[prefijo]) {
-                const zona = zonasRespaldo[prefijo];
-                mostrarResultado(cp, zona.nombre, zona.lat, zona.lon);
-            } else {
-                const msgManual = `Hola Mueblería González, quiero cotizar el envío a mi Código Postal: ${cp}`;
-                resultadoDiv.innerHTML = `
-                    Envío fuera de la zona metropolitana (C.P. <strong>${cp}</strong>).<br>
-                    <a class="btn-wa-cotizacion" target="_blank" rel="noopener noreferrer" href="${crearEnlaceWhatsApp(msgManual)}">📲 Cotizar flete foráneo por WhatsApp</a>
-                `;
-            }
-        }
-    }
-
-    btnCalcular.addEventListener("click", cotizarPorCP);
-    inputCP.addEventListener("keypress", (e) => {
-        if (e.key === "Enter") cotizarPorCP();
-    });
-});
 // --- LIMPIEZA AUTOMÁTICA DE PLANTILLA VIEJA, IMÁGENES ROTAS Y FOOTER PROFESIONAL ---
 document.addEventListener("DOMContentLoaded", () => {
     // 1. Eliminar imágenes rotas de la carpeta inexistente "pic/"
@@ -297,12 +159,65 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const quitarAcentos = (t) => (t || "").toString().toLowerCase()
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+    const palabrasIgnoradas = new Set(["a", "al", "de", "del", "el", "la", "las", "los", "un", "una", "y", "con", "para", "por", "en"]);
+    const tokenizarBusqueda = (texto) => quitarAcentos(texto)
+        .replace(/[^a-z0-9]+/g, " ")
+        .split(" ")
+        .filter((token) => token && !palabrasIgnoradas.has(token));
+
+    function distanciaLevenshtein(a, b) {
+        let filaAnterior = Array.from({ length: b.length + 1 }, (_, indice) => indice);
+
+        for (let i = 1; i <= a.length; i++) {
+            const filaActual = [i];
+            for (let j = 1; j <= b.length; j++) {
+                filaActual[j] = Math.min(
+                    filaAnterior[j] + 1,
+                    filaActual[j - 1] + 1,
+                    filaAnterior[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+                );
+            }
+            filaAnterior = filaActual;
+        }
+
+        return filaAnterior[b.length];
+    }
+
+    function similitudToken(busqueda, tokenProducto) {
+        if (busqueda === tokenProducto) return 1;
+        if (busqueda.length < 3 || tokenProducto.length < 3 || /^\d+$/.test(busqueda) || /^\d+$/.test(tokenProducto)) return 0;
+        if (busqueda.startsWith(tokenProducto) || tokenProducto.startsWith(busqueda)) return 0.85;
+
+        let prefijoComun = 0;
+        while (prefijoComun < busqueda.length && prefijoComun < tokenProducto.length
+            && busqueda[prefijoComun] === tokenProducto[prefijoComun]) {
+            prefijoComun++;
+        }
+        if (prefijoComun >= Math.ceil(Math.min(busqueda.length, tokenProducto.length) * 0.8)) return 0.8;
+        if (Math.min(busqueda.length, tokenProducto.length) >= 5
+            && distanciaLevenshtein(busqueda, tokenProducto) <= 1) return 0.7;
+        return 0;
+    }
 
     function categoriaPorTitulo(titulo) {
         const t = quitarAcentos(titulo);
         if (t.includes("alacena")) return "ALACENAS";
         if (t.includes("ropero") || t.includes("roero")) return "ROPEROS";
         return "VARIOS";
+    }
+
+    function categoriaPorConsulta(consulta, palabras) {
+        if (palabras.includes("ropero") || palabras.includes("roperos") || /#?ro-[a-z0-9-]+/i.test(consulta)) {
+            return "ROPEROS";
+        }
+        if (palabras.includes("alacena") || palabras.includes("alacenas") || /#?al-[a-z0-9-]+/i.test(consulta)) {
+            return "ALACENAS";
+        }
+        if (["tocador", "tocadores", "zapatera", "zapateras", "comoda", "comodas", "cajonera", "cajoneras"].some((palabra) => palabras.includes(palabra))
+            || /#?va-[a-z0-9-]+/i.test(consulta)) {
+            return "VARIOS";
+        }
+        return "";
     }
 
     // 0. Asegurar ID único, data-categoria y estructura en cada tarjeta (respaldo si el HTML no las trae)
@@ -338,8 +253,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 caja.append(art, tachado);
             }
 
-            // Texto de búsqueda calculado una sola vez: nombre + descripción/medidas + códigos
-            tarjeta._texto = quitarAcentos(`${titulo} ${tarjeta.innerText} ${tarjeta.dataset.codigo} ${tarjeta.id}`);
+            const imagen = tarjeta.querySelector(".shop-image img");
+            tarjeta._tokensBusqueda = new Set(tokenizarBusqueda(
+                `${titulo} ${tarjeta.innerText} ${tarjeta.dataset.codigo} ${tarjeta.id} ${tarjeta.dataset.categoria} ${imagen?.alt || ""}`
+            ));
         });
     }
 
@@ -374,7 +291,11 @@ document.addEventListener("DOMContentLoaded", () => {
             sinResultados.innerHTML = "😕 No encontramos muebles con esa búsqueda. ¡Recuerda que fabricamos sobre medida y al color que gustes!";
             buscadorDiv.insertAdjacentElement("afterend", sinResultados);
         }
+        const mensajeSinResultados = sinResultados.textContent.trim();
         const inputBuscador = document.getElementById("input-buscador-muebles");
+        const consultaInicial = new URLSearchParams(window.location.search).get("buscar");
+        if (inputBuscador && consultaInicial) inputBuscador.value = consultaInicial;
+        const categoriasEnPagina = new Set(productos.map((tarjeta) => tarjeta.dataset.categoria));
 
         const CATEGORIAS = ["TODOS", "VARIOS", "ALACENAS", "ROPEROS"];
         const desdeUrl = () => {
@@ -383,21 +304,119 @@ document.addEventListener("DOMContentLoaded", () => {
             return CATEGORIAS.includes(h) ? h : CATEGORIAS.includes(q) ? q : "TODOS";
         };
         let categoriaActiva = desdeUrl();
+        let temporizadorVistaPrevia;
 
         function filtrarCatalogo() {
-            const palabras = quitarAcentos(inputBuscador ? inputBuscador.value : "")
-                .split(" ").map((w) => w.replace(/^#/, "")).filter(Boolean);
-            let visibles = 0;
+            window.clearTimeout(temporizadorVistaPrevia);
+            const consulta = inputBuscador ? inputBuscador.value : "";
+            const palabras = [...new Set(tokenizarBusqueda(consulta))];
+            const categoriaSolicitada = categoriaPorConsulta(consulta, palabras);
+            const buscarEnOtraPagina = categoriaSolicitada && !categoriasEnPagina.has(categoriaSolicitada);
+            const buscarAlacenasEnInicio = !vistaPreviaCatalogo
+                && Boolean(document.querySelector(".home-section"))
+                && categoriaSolicitada === "ALACENAS"
+                && palabras.some((palabra) => palabra !== "alacena" && palabra !== "alacenas");
+            const mostrarVistaPreviaCategoria = buscarEnOtraPagina || buscarAlacenasEnInicio;
+            const disponibles = productos.filter((tarjeta) =>
+                categoriaActiva === "TODOS" || tarjeta.dataset.categoria === categoriaActiva
+            );
+            let resultados = palabras.length && !mostrarVistaPreviaCategoria
+                ? disponibles.filter((tarjeta) => palabras.every((palabra) => tarjeta._tokensBusqueda.has(palabra)))
+                : disponibles;
+            let mostrarSimilares = false;
 
+            if (palabras.length && mostrarVistaPreviaCategoria) {
+                resultados = [];
+            } else if (palabras.length && resultados.length === 0) {
+                const sugerencias = disponibles.map((tarjeta) => {
+                    const puntuaciones = palabras.map((palabra) => Math.max(
+                        ...Array.from(tarjeta._tokensBusqueda, (token) => similitudToken(palabra, token)),
+                        0
+                    ));
+                    const coincidencias = puntuaciones.filter((puntuacion) => puntuacion >= 0.7).length;
+                    const puntuacionTotal = puntuaciones.reduce((total, puntuacion) => total + puntuacion, 0)
+                        / palabras.length;
+                    return { tarjeta, coincidencias, puntuacionTotal };
+                })
+                    .filter((resultado) => resultado.coincidencias > 0 && resultado.puntuacionTotal >= 0.12)
+                    .sort((a, b) => b.coincidencias - a.coincidencias || b.puntuacionTotal - a.puntuacionTotal)
+                    .slice(0, 4);
+
+                resultados = sugerencias.map((resultado) => resultado.tarjeta);
+                mostrarSimilares = resultados.length > 0;
+            }
+
+            if (vistaPreviaCatalogo && resultados.length > 4) {
+                resultados = resultados.slice(0, 4);
+            }
+
+            const resultadosVisibles = new Set(resultados);
             productos.forEach((tarjeta) => {
-                const okCategoria = categoriaActiva === "TODOS" || tarjeta.dataset.categoria === categoriaActiva;
-                const okTexto = palabras.every((w) => tarjeta._texto.includes(w));
-                const mostrar = okCategoria && okTexto;
-                tarjeta.hidden = !mostrar;
-                if (mostrar) visibles++;
+                tarjeta.hidden = !resultadosVisibles.has(tarjeta);
             });
 
-            sinResultados.style.display = visibles === 0 ? "block" : "none";
+            if (mostrarVistaPreviaCategoria) {
+                const paginasCategoria = {
+                    ALACENAS: "index.html",
+                    ROPEROS: "Roperos.html",
+                    VARIOS: "varios.html"
+                };
+                const nombresCategoria = {
+                    ALACENAS: "Alacenas",
+                    ROPEROS: "Roperos",
+                    VARIOS: "Varios"
+                };
+                const urlCategoria = new URL(paginasCategoria[categoriaSolicitada], window.location.href);
+                urlCategoria.searchParams.set("buscar", consulta.trim());
+                const urlVistaPrevia = new URL(urlCategoria.href);
+                urlVistaPrevia.searchParams.set("vista", "previa");
+                sinResultados.classList.add("con-sugerencias");
+                sinResultados.classList.add("con-vista-previa");
+                sinResultados.replaceChildren(
+                    document.createTextNode(buscarEnOtraPagina
+                        ? `Esta búsqueda corresponde a ${nombresCategoria[categoriaSolicitada]}. `
+                        : `Opciones de ${nombresCategoria[categoriaSolicitada]} para esta búsqueda: `)
+                );
+                const enlace = document.createElement("a");
+                enlace.href = urlCategoria.href;
+                enlace.textContent = `Ver ${nombresCategoria[categoriaSolicitada]} con esta búsqueda`;
+                sinResultados.append(enlace);
+                const vistaPrevia = document.createElement("iframe");
+                vistaPrevia.className = "catalogo-preview-frame";
+                vistaPrevia.src = urlVistaPrevia.href;
+                vistaPrevia.title = `Vista previa de muebles de ${nombresCategoria[categoriaSolicitada]}`;
+                vistaPrevia.loading = "eager";
+                temporizadorVistaPrevia = window.setTimeout(() => {
+                    if (!inputBuscador || inputBuscador.value.trim() === consulta.trim()) {
+                        sinResultados.append(vistaPrevia);
+                    }
+                }, 300);
+                sinResultados.style.display = "block";
+            } else if (mostrarSimilares) {
+                sinResultados.classList.add("con-sugerencias");
+                sinResultados.classList.remove("con-vista-previa");
+                sinResultados.replaceChildren(
+                    document.createTextNode("No encontramos una coincidencia exacta. Opciones similares: ")
+                );
+                resultados.forEach((tarjeta, indice) => {
+                    if (indice > 0) sinResultados.append(document.createTextNode(" · "));
+                    const enlace = document.createElement("a");
+                    enlace.href = `#${tarjeta.id}`;
+                    enlace.textContent = tarjeta.querySelector("h2")?.textContent.trim() || tarjeta.id;
+                    sinResultados.append(enlace);
+                });
+                sinResultados.style.display = "block";
+            } else if (palabras.length && resultados.length === 0) {
+                sinResultados.classList.remove("con-sugerencias");
+                sinResultados.classList.remove("con-vista-previa");
+                sinResultados.textContent = mensajeSinResultados;
+                sinResultados.style.display = "block";
+            } else {
+                sinResultados.classList.remove("con-sugerencias");
+                sinResultados.classList.remove("con-vista-previa");
+                sinResultados.textContent = mensajeSinResultados;
+                sinResultados.style.display = "none";
+            }
             botones.forEach((b) => b.classList.toggle("activo", b.dataset.filtro === categoriaActiva));
         }
 
