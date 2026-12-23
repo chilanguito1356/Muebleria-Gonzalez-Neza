@@ -44,6 +44,14 @@ window.onload = () => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+    const marcosDesfasados = document.querySelectorAll(
+        ".shop1, .home-section .home-content, .home-section .home-aside, .barra-buscador-catalogo, .home-custom-furniture, .letrero-led"
+    );
+    marcosDesfasados.forEach((marco) => {
+        marco.style.setProperty("--marco-duracion", `${(2.4 + Math.random() * 2.4).toFixed(2)}s`);
+        marco.style.setProperty("--marco-retardo", `${(-Math.random() * 4.8).toFixed(2)}s`);
+    });
+
     const productos = document.querySelectorAll(".shop1");
 
     productos.forEach((producto) => {

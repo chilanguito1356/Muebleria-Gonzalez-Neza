@@ -144,6 +144,80 @@ body {
     object-fit: cover;
     border-radius: 0;
 }
+
+@property --giro-marco-verde {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes girar-marco-verde {
+    to {
+        --giro-marco-verde: 360deg;
+    }
+}
+
+.shop-flex .shop1,
+body.catalogo-preview #productos-grid > .producto-card,
+.home-section .home-content,
+.home-section .home-aside,
+.barra-buscador-catalogo,
+.home-custom-furniture,
+.letrero-led {
+    position: relative;
+    isolation: isolate;
+}
+
+.shop-flex .shop1::after,
+body.catalogo-preview #productos-grid > .producto-card::after,
+.home-section .home-content::after,
+.home-section .home-aside::after,
+.barra-buscador-catalogo::after,
+.home-custom-furniture::after,
+.letrero-led::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    padding: 3px;
+    border-radius: inherit;
+    background: conic-gradient(
+        from var(--giro-marco-verde),
+        #39ff14,
+        #00eaff 60deg,
+        #009dff 120deg,
+        #9b1fff 180deg,
+        #ff2d95 240deg,
+        #ff9f1c 300deg,
+        #d7ff00 330deg,
+        #39ff14 360deg
+    );
+    content: "";
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 5px #39ff14);
+    animation: girar-marco-verde var(--marco-duracion, 3s) linear infinite;
+    animation-delay: var(--marco-retardo, 0s);
+}
+
+.barra-buscador-catalogo::after {
+    border-radius: 50px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shop-flex .shop1::after,
+    body.catalogo-preview #productos-grid > .producto-card::after,
+    .home-section .home-content::after,
+    .home-section .home-aside::after,
+    .barra-buscador-catalogo::after,
+    .home-custom-furniture::after,
+    .letrero-led::before {
+        animation: none;
+    }
+}
+
 .shop-flex .shop-image .price {
     position: absolute !important;
     top: 10px !important;
@@ -486,7 +560,7 @@ body.catalogo-preview .producto-card .shop-image img {
 }
 
 .bg-shop .shop-links .links a.activo {
-    background: rgba(255, 45, 149, 0.14) !important;
+    background: #12051b !important;
     box-shadow: 0 0 12px rgba(255, 45, 149, 0.65), inset 0 0 12px rgba(255, 45, 149, 0.12) !important;
 }
 
