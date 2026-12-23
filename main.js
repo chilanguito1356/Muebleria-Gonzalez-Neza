@@ -1,8 +1,13 @@
 const TELEFONO_WHATSAPP = "525622122349";
 const vistaPreviaCatalogo = new URLSearchParams(window.location.search).get("vista") === "previa";
+const modoSimulacion = new URLSearchParams(window.location.search).get("modo") === "compra"
+    && Boolean(document.querySelector(".home-section"));
 
 if (vistaPreviaCatalogo) {
     document.body.classList.add("catalogo-preview");
+}
+if (modoSimulacion) {
+    document.body.classList.add("modo-simulacion");
 }
 
 function crearEnlaceWhatsApp(mensaje, telefono = TELEFONO_WHATSAPP) {
@@ -44,6 +49,38 @@ window.onload = () => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+    const enlaceGuiaCompra = document.getElementById("abrir-guia-compra");
+    const guiaCompra = document.getElementById("guia-simular-compra");
+    const botonComenzar = document.getElementById("comenzar-simulacion");
+
+    if (enlaceGuiaCompra && guiaCompra) {
+        enlaceGuiaCompra.addEventListener("click", (evento) => {
+            evento.preventDefault();
+            guiaCompra.showModal();
+        });
+
+        guiaCompra.querySelectorAll("[data-cerrar-guia]").forEach((boton) => {
+            boton.addEventListener("click", () => guiaCompra.close());
+        });
+
+        if (botonComenzar) {
+            botonComenzar.addEventListener("click", () => {
+                guiaCompra.close();
+                if (modoSimulacion) {
+                    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    return;
+                }
+
+                const urlSimulacion = new URL(window.location.href);
+                urlSimulacion.searchParams.delete("buscar");
+                urlSimulacion.searchParams.delete("cat");
+                urlSimulacion.searchParams.set("modo", "compra");
+                urlSimulacion.hash = "shop";
+                window.location.assign(urlSimulacion.href);
+            });
+        }
+    }
+
     const marcosDesfasados = document.querySelectorAll(
         ".shop1, .home-section .home-content, .home-section .home-aside, .barra-buscador-catalogo, .home-custom-furniture, .letrero-led"
     );
@@ -303,7 +340,323 @@ document.addEventListener("DOMContentLoaded", () => {
         const inputBuscador = document.getElementById("input-buscador-muebles");
         const consultaInicial = new URLSearchParams(window.location.search).get("buscar");
         if (inputBuscador && consultaInicial) inputBuscador.value = consultaInicial;
+
+        function crearCarritoSimulacion() {
+            const grid = shopSection.querySelector("#productos-grid");
+            if (!grid) {
+                console.error("[simulador] No se encontró la cuadrícula de productos para mostrar el carrito.");
+                return null;
+            }
+
+            const panel = document.createElement("section");
+            panel.className = "simulador-carrito";
+            panel.id = "carrito-simulacion";
+            panel.setAttribute("aria-labelledby", "carrito-simulacion-titulo");
+            panel.innerHTML = `
+                <div class="simulador-carrito-encabezado">
+                    <h2 id="carrito-simulacion-titulo">Tu carrito</h2>
+                    <span class="simulador-carrito-cantidad" data-carrito-cantidad>0 productos</span>
+                    <button class="simulador-carrito-alternar" type="button" aria-expanded="true" aria-controls="carrito-simulacion-contenido" aria-label="Minimizar carrito" title="Minimizar carrito">−</button>
+                </div>
+                <div class="simulador-carrito-contenido" id="carrito-simulacion-contenido">
+                    <div class="simulador-carrito-envio">
+                        <label for="carrito-codigo-postal">Código postal para calcular el envío</label>
+                        <div class="simulador-carrito-cp-form">
+                            <input id="carrito-codigo-postal" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Ej. 09040">
+                            <button type="button" data-calcular-envio-carrito>Calcular</button>
+                        </div>
+                        <p class="simulador-carrito-envio-resultado" data-carrito-envio-resultado role="status" aria-live="polite">Ingresa un código postal de 5 dígitos.</p>
+                    </div>
+                    <p class="simulador-carrito-vacio" data-carrito-vacio>Agrega los muebles que te interesan y aquí aparecerá el subtotal.</p>
+                    <ul class="simulador-carrito-lista" data-carrito-lista></ul>
+                    <p class="simulador-carrito-estado" data-carrito-estado role="status" aria-live="polite"></p>
+                    <p class="simulador-carrito-error" data-carrito-error role="alert" hidden></p>
+                </div>
+                <div class="simulador-carrito-subtotal">
+                    <span>Subtotal de muebles</span>
+                    <strong data-carrito-subtotal>$0</strong>
+                </div>
+                <div class="simulador-carrito-flete">
+                    <span>Envío estimado</span>
+                    <strong data-carrito-flete>Pendiente</strong>
+                </div>
+                <div class="simulador-carrito-total">
+                    <span>Total estimado</span>
+                    <strong data-carrito-total>$0 + envío</strong>
+                </div>
+                <p class="simulador-carrito-nota">El envío es estimado; confirma el costo final por WhatsApp.</p>
+            `;
+            grid.before(panel);
+
+            const alternarEl = panel.querySelector(".simulador-carrito-alternar");
+            alternarEl.addEventListener("click", () => {
+                const minimizado = panel.classList.toggle("simulador-carrito--minimizado");
+                alternarEl.textContent = minimizado ? "+" : "−";
+                alternarEl.setAttribute("aria-expanded", String(!minimizado));
+                alternarEl.setAttribute("aria-label", minimizado ? "Expandir carrito" : "Minimizar carrito");
+                alternarEl.title = minimizado ? "Expandir carrito" : "Minimizar carrito";
+            });
+
+            const articulos = new Map();
+            const cantidadEl = panel.querySelector("[data-carrito-cantidad]");
+            const vacioEl = panel.querySelector("[data-carrito-vacio]");
+            const listaEl = panel.querySelector("[data-carrito-lista]");
+            const estadoEl = panel.querySelector("[data-carrito-estado]");
+            const errorEl = panel.querySelector("[data-carrito-error]");
+            const subtotalEl = panel.querySelector("[data-carrito-subtotal]");
+            const fleteEl = panel.querySelector("[data-carrito-flete]");
+            const totalEl = panel.querySelector("[data-carrito-total]");
+            const inputCP = panel.querySelector("#carrito-codigo-postal");
+            const botonCalcularEnvio = panel.querySelector("[data-calcular-envio-carrito]");
+            const resultadoEnvioEl = panel.querySelector("[data-carrito-envio-resultado]");
+            const formatearPrecio = (cantidad) =>
+                `$${Math.trunc(cantidad).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+            let cotizacionEnvio = null;
+            let solicitudEnvio = 0;
+
+            function crearBotonCantidad(texto, etiqueta, accion) {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "simulador-carrito-control";
+                boton.textContent = texto;
+                boton.setAttribute("aria-label", etiqueta);
+                boton.addEventListener("click", accion);
+                return boton;
+            }
+
+            function renderizar() {
+                const cantidadTotal = [...articulos.values()]
+                    .reduce((total, articulo) => total + articulo.cantidad, 0);
+                let subtotal = 0;
+                cantidadEl.textContent = `${cantidadTotal} ${cantidadTotal === 1 ? "producto" : "productos"}`;
+                vacioEl.hidden = articulos.size > 0;
+                listaEl.replaceChildren();
+
+                articulos.forEach((articulo, id) => {
+                    const importe = articulo.precio * articulo.cantidad;
+                    subtotal += importe;
+
+                    const fila = document.createElement("li");
+                    fila.className = "simulador-carrito-item";
+                    const detalles = document.createElement("div");
+                    detalles.className = "simulador-carrito-detalles";
+                    const nombre = document.createElement("strong");
+                    nombre.textContent = articulo.nombre;
+                    const precioUnitario = document.createElement("span");
+                    precioUnitario.textContent = `${formatearPrecio(articulo.precio)} c/u`;
+                    detalles.append(nombre, precioUnitario);
+
+                    const acciones = document.createElement("div");
+                    acciones.className = "simulador-carrito-acciones-item";
+                    const disminuir = crearBotonCantidad("−", `Restar una unidad de ${articulo.nombre}`, () => {
+                        if (articulo.cantidad === 1) {
+                            articulos.delete(id);
+                        } else {
+                            articulo.cantidad -= 1;
+                        }
+                        estadoEl.textContent = `Cantidad actualizada: ${articulo.nombre}.`;
+                        renderizar();
+                    });
+                    const unidades = document.createElement("span");
+                    unidades.className = "simulador-carrito-unidades";
+                    unidades.textContent = String(articulo.cantidad);
+                    const aumentar = crearBotonCantidad("+", `Agregar otra unidad de ${articulo.nombre}`, () => {
+                        articulo.cantidad += 1;
+                        estadoEl.textContent = `Cantidad actualizada: ${articulo.nombre}.`;
+                        renderizar();
+                    });
+                    const totalArticulo = document.createElement("strong");
+                    totalArticulo.className = "simulador-carrito-importe";
+                    totalArticulo.textContent = formatearPrecio(importe);
+                    acciones.append(disminuir, unidades, aumentar, totalArticulo);
+
+                    const personalizacion = document.createElement("details");
+                    personalizacion.className = "simulador-carrito-personalizacion";
+                    personalizacion.open = articulo.personalizacionAbierta;
+                    personalizacion.addEventListener("toggle", () => {
+                        articulo.personalizacionAbierta = personalizacion.open;
+                    });
+                    const resumenPersonalizacion = document.createElement("summary");
+                    resumenPersonalizacion.textContent = "Color y comentarios";
+
+                    const opcionColor = document.createElement("label");
+                    opcionColor.className = "simulador-carrito-opcion-color";
+                    const cambiarColor = document.createElement("input");
+                    cambiarColor.type = "checkbox";
+                    cambiarColor.checked = articulo.colorDiferente;
+                    const textoOpcionColor = document.createElement("span");
+                    textoOpcionColor.textContent = "Quiero un color diferente al de la foto";
+                    opcionColor.append(cambiarColor, textoOpcionColor);
+
+                    const campoColor = document.createElement("input");
+                    campoColor.className = "simulador-carrito-color";
+                    campoColor.type = "text";
+                    campoColor.maxLength = 60;
+                    campoColor.placeholder = "Escribe el color que prefieres";
+                    campoColor.setAttribute("aria-label", `Color deseado para ${articulo.nombre}`);
+                    campoColor.value = articulo.color;
+                    campoColor.hidden = !articulo.colorDiferente;
+
+                    const campoComentarios = document.createElement("textarea");
+                    campoComentarios.className = "simulador-carrito-comentarios";
+                    campoComentarios.maxLength = 500;
+                    campoComentarios.rows = 2;
+                    campoComentarios.placeholder = "Comentarios sobre este mueble (opcional)";
+                    campoComentarios.setAttribute("aria-label", `Comentarios para ${articulo.nombre}`);
+                    campoComentarios.value = articulo.comentarios;
+
+                    cambiarColor.addEventListener("change", () => {
+                        articulo.colorDiferente = cambiarColor.checked;
+                        campoColor.hidden = !cambiarColor.checked;
+                        if (cambiarColor.checked) campoColor.focus();
+                    });
+                    campoColor.addEventListener("input", () => {
+                        articulo.color = campoColor.value;
+                    });
+                    campoComentarios.addEventListener("input", () => {
+                        articulo.comentarios = campoComentarios.value;
+                    });
+                    personalizacion.append(resumenPersonalizacion, opcionColor, campoColor, campoComentarios);
+
+                    fila.append(detalles, acciones, personalizacion);
+                    listaEl.append(fila);
+                });
+
+                subtotalEl.textContent = formatearPrecio(subtotal);
+                if (cotizacionEnvio?.estado === "estimado") {
+                    fleteEl.textContent = formatearPrecio(cotizacionEnvio.costoEnvio);
+                    totalEl.textContent = formatearPrecio(subtotal + cotizacionEnvio.costoEnvio);
+                } else {
+                    fleteEl.textContent = cotizacionEnvio?.estado === "manual" ? "Por cotizar" : "Pendiente";
+                    totalEl.textContent = `${formatearPrecio(subtotal)} + envío`;
+                }
+            }
+
+            async function calcularEnvioCarrito() {
+                if (botonCalcularEnvio.disabled) return;
+                const codigoPostal = inputCP.value.trim();
+                const solicitudActual = ++solicitudEnvio;
+                botonCalcularEnvio.disabled = true;
+                resultadoEnvioEl.textContent = "Calculando el envío...";
+
+                try {
+                    if (typeof window.cotizarEnvioPorCP !== "function") {
+                        throw new Error("No está disponible el cotizador de envío.");
+                    }
+                    const resultado = await window.cotizarEnvioPorCP(codigoPostal);
+                    if (solicitudActual !== solicitudEnvio) return;
+
+                    if (resultado.estado === "invalido") {
+                        cotizacionEnvio = null;
+                        resultadoEnvioEl.textContent = "Ingresa un código postal válido de 5 dígitos.";
+                    } else if (resultado.estado === "manual") {
+                        cotizacionEnvio = resultado;
+                        resultadoEnvioEl.textContent = `El envío al C.P. ${resultado.cp} requiere cotización; el total no incluye el envío. `;
+                        const enlaceWhatsApp = document.createElement("a");
+                        enlaceWhatsApp.className = "simulador-carrito-enlace-wa";
+                        enlaceWhatsApp.href = resultado.enlaceWhatsApp;
+                        enlaceWhatsApp.target = "_blank";
+                        enlaceWhatsApp.rel = "noopener noreferrer";
+                        enlaceWhatsApp.textContent = "Cotizar por WhatsApp";
+                        resultadoEnvioEl.append(enlaceWhatsApp);
+                    } else {
+                        cotizacionEnvio = resultado;
+                        if (resultado.local) {
+                            resultadoEnvioEl.textContent = `Flete local en ${resultado.nombreLugar}: $150 estimados. La recolección en taller puede ser sin costo.`;
+                        } else {
+                            const referencia = resultado.zonaRespaldo ? ` · zona de referencia: ${resultado.nombreLugar}` : "";
+                            resultadoEnvioEl.textContent = `C.P. ${resultado.cp} · ${resultado.kmEstimados} km aprox. · envío ${formatearPrecio(resultado.costoEnvio)}${referencia}.`;
+                        }
+                    }
+                    renderizar();
+                } catch (error) {
+                    if (solicitudActual !== solicitudEnvio) return;
+                    cotizacionEnvio = null;
+                    resultadoEnvioEl.textContent = "No se pudo calcular el envío. Intenta de nuevo o solicita la cotización por WhatsApp.";
+                    console.error("[simulador] Error al calcular el envío:", error);
+                    renderizar();
+                } finally {
+                    if (solicitudActual === solicitudEnvio) botonCalcularEnvio.disabled = false;
+                }
+            }
+
+            botonCalcularEnvio.addEventListener("click", calcularEnvioCarrito);
+            inputCP.addEventListener("input", () => {
+                solicitudEnvio += 1;
+                botonCalcularEnvio.disabled = false;
+                cotizacionEnvio = null;
+                resultadoEnvioEl.textContent = inputCP.value.trim()
+                    ? "El código postal cambió. Calcula el envío nuevamente."
+                    : "Ingresa un código postal de 5 dígitos.";
+                renderizar();
+            });
+            inputCP.addEventListener("keydown", (evento) => {
+                if (evento.key === "Enter") calcularEnvioCarrito();
+            });
+
+            renderizar();
+
+            return {
+                agregar(tarjeta) {
+                    const nombre = tarjeta.querySelector("h2")?.textContent.trim() || tarjeta.dataset.codigo;
+                    const id = tarjeta.id;
+                    const precioTexto = tarjeta.querySelector(".producto-precio article")?.textContent.trim() || "";
+                    const precio = Number(precioTexto.replace(/\D/g, ""));
+
+                    if (!id || !precioTexto.includes("$") || !Number.isSafeInteger(precio) || precio <= 0) {
+                        const codigo = tarjeta.dataset.codigo || id || "desconocido";
+                        errorEl.textContent = `No se pudo agregar ${nombre}: revisa su código y precio (${codigo}).`;
+                        errorEl.hidden = false;
+                        console.error("[simulador] Producto sin identificador o precio válido:", codigo, precioTexto);
+                        return;
+                    }
+
+                    errorEl.hidden = true;
+                    errorEl.textContent = "";
+                    const existente = articulos.get(id);
+                    if (existente) {
+                        existente.cantidad += 1;
+                    } else {
+                        articulos.set(id, {
+                            nombre,
+                            precio,
+                            cantidad: 1,
+                            colorDiferente: false,
+                            color: "",
+                            comentarios: "",
+                            personalizacionAbierta: false
+                        });
+                    }
+                    estadoEl.textContent = `${nombre} se agregó al carrito.`;
+                    renderizar();
+                }
+            };
+        }
+
+        if (modoSimulacion) {
+            const carrito = crearCarritoSimulacion();
+            if (carrito) {
+                productos.forEach((tarjeta) => {
+                    const botonAgregar = tarjeta.querySelector(".btn-whatsapp-mueble");
+                    if (!botonAgregar) {
+                        console.error("[simulador] Falta el botón de agregar en el producto:", tarjeta.id);
+                        return;
+                    }
+                    botonAgregar.textContent = "🛒 Agregar al carrito";
+                    botonAgregar.href = "#carrito-simulacion";
+                    botonAgregar.removeAttribute("target");
+                    botonAgregar.removeAttribute("rel");
+                    botonAgregar.addEventListener("click", (evento) => {
+                        evento.preventDefault();
+                        carrito.agregar(tarjeta);
+                    });
+                });
+            }
+        }
+
         const categoriasEnPagina = new Set(productos.map((tarjeta) => tarjeta.dataset.categoria));
+        const catalogoCompletoEnPagina = ["ALACENAS", "ROPEROS", "VARIOS"]
+            .every((categoria) => categoriasEnPagina.has(categoria));
 
         const CATEGORIAS = ["TODOS", "VARIOS", "ALACENAS", "ROPEROS"];
         const desdeUrl = () => {
@@ -320,7 +673,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const palabras = [...new Set(tokenizarBusqueda(consulta))];
             const categoriaSolicitada = categoriaPorConsulta(consulta, palabras);
             const buscarEnOtraPagina = categoriaSolicitada && !categoriasEnPagina.has(categoriaSolicitada);
-            const buscarAlacenasEnInicio = !vistaPreviaCatalogo
+            const buscarAlacenasEnInicio = !catalogoCompletoEnPagina
+                && !vistaPreviaCatalogo
                 && Boolean(document.querySelector(".home-section"))
                 && categoriaSolicitada === "ALACENAS"
                 && palabras.some((palabra) => palabra !== "alacena" && palabra !== "alacenas");

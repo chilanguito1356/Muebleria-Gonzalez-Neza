@@ -53,6 +53,66 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
     return radioTierra * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.32;
 }
 
+function crearEstimacionEnvio(cp, nombreLugar, latitud, longitud, zonaRespaldo = false) {
+    const kmEstimados = Math.max(1, Math.round(calcularDistanciaKm(
+        COORDENADAS_ORIGEN.lat,
+        COORDENADAS_ORIGEN.lon,
+        latitud,
+        longitud
+    )));
+    return {
+        estado: "estimado",
+        cp,
+        nombreLugar,
+        kmEstimados,
+        costoEnvio: Math.max(ENVIO_MINIMO, kmEstimados * TARIFA_POR_KM),
+        zonaRespaldo
+    };
+}
+
+async function cotizarEnvioPorCP(codigoPostal) {
+    const cp = String(codigoPostal).trim();
+    if (!/^\d{5}$/.test(cp)) return { estado: "invalido", cp };
+
+    if (cp === "57620") {
+        return {
+            estado: "estimado",
+            cp,
+            nombreLugar: "Col. México 1ra Sección, Nezahualcóyotl",
+            kmEstimados: 0,
+            costoEnvio: ENVIO_MINIMO,
+            local: true
+        };
+    }
+
+    try {
+        const urlOSM = `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(cp)}&country=Mexico&format=jsonv2&limit=1`;
+        const respuesta = await fetch(urlOSM);
+        if (!respuesta.ok) throw new Error(`El servicio de ubicación respondió ${respuesta.status}.`);
+        const datos = await respuesta.json();
+        const lugar = Array.isArray(datos) ? datos[0] : null;
+        if (lugar) {
+            const latitud = Number.parseFloat(lugar.lat);
+            const longitud = Number.parseFloat(lugar.lon);
+            if (Number.isFinite(latitud) && Number.isFinite(longitud)) {
+                const nombreLugar = lugar.display_name.split(",").slice(0, 3).join(",");
+                return crearEstimacionEnvio(cp, nombreLugar, latitud, longitud);
+            }
+        }
+    } catch (error) {
+        console.warn("[cotizador] No se pudo consultar la ubicación del código postal; se intentará con la zona de respaldo.", error);
+    }
+
+    const zona = ZONAS_RESPALDO[cp.substring(0, 2)];
+    if (zona) {
+        return crearEstimacionEnvio(cp, zona.nombre, zona.lat, zona.lon, true);
+    }
+    const mensaje = `Hola Mueblería González, quiero cotizar el envío a mi Código Postal: ${cp}`;
+    return { estado: "manual", cp, enlaceWhatsApp: crearEnlaceCotizacion(mensaje) };
+}
+
+window.cotizarEnvioPorCP = cotizarEnvioPorCP;
+
 document.addEventListener("DOMContentLoaded", () => {
     const homeSection = document.querySelector(".home-section");
     const catalogSection = document.querySelector(".bg-shop");
@@ -93,21 +153,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCalcular = contenedor.querySelector("#btn-calcular-envio");
     const resultadoDiv = contenedor.querySelector("#resultado-envio");
 
-    function mostrarResultado(cp, nombreLugar, latitud, longitud) {
-        const kmEstimados = Math.max(1, Math.round(calcularDistanciaKm(
-            COORDENADAS_ORIGEN.lat,
-            COORDENADAS_ORIGEN.lon,
-            latitud,
-            longitud
-        )));
-        const costoEnvio = Math.max(ENVIO_MINIMO, kmEstimados * TARIFA_POR_KM);
+    function mostrarResultado(cotizacion) {
+        const { cp, nombreLugar, kmEstimados, costoEnvio } = cotizacion;
         const costoFormateado = "$" + costoEnvio.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
         const mensaje = `Hola Mueblería González, coticé mi envío en su página al C.P. ${cp} (${nombreLugar}) por aprox. ${costoFormateado} MXN (${kmEstimados} km). Me gustaría confirmar disponibilidad.`;
 
         resultadoDiv.innerHTML = `
             📍 Destino: <strong>${escaparHTML(nombreLugar)} (C.P. ${cp})</strong><br>
             🛣️ Distancia aprox.: <strong>${kmEstimados} km</strong> ($25/km)<br>
-            <span class="precio-envio-destacado">Envío estimado: ${costoFormateado} MXN</span>
+            <span class="precio-envio-destacado">Envío estimado: ${costoFormateado} MXN${cotizacion.zonaRespaldo ? " (zona de referencia)" : ""}</span>
             <a class="btn-wa-cotizacion" target="_blank" rel="noopener noreferrer" href="${crearEnlaceCotizacion(mensaje)}">📲 Confirmar flete por WhatsApp</a>
         `;
     }
@@ -115,13 +169,14 @@ document.addEventListener("DOMContentLoaded", () => {
     async function cotizarPorCP() {
         const cp = inputCP.value.trim();
         resultadoDiv.style.display = "block";
-
-        if (!/^\d{5}$/.test(cp)) {
+        resultadoDiv.textContent = "⏳ Calculando distancia desde C.P. 57620...";
+        const cotizacion = await cotizarEnvioPorCP(cp);
+        if (cotizacion.estado === "invalido") {
             resultadoDiv.innerHTML = "⚠️ Por favor ingresa un Código Postal válido de <strong>5 dígitos</strong>.";
             return;
         }
 
-        if (cp === "57620") {
+        if (cotizacion.local) {
             resultadoDiv.innerHTML = `
                 📍 <strong>Col. México 1ra Sección, Nezahualcóyotl</strong><br>
                 <span class="precio-envio-destacado">$150 MXN (Flete local)</span>
@@ -130,32 +185,15 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        resultadoDiv.innerHTML = "⏳ Calculando distancia desde C.P. 57620...";
-
-        try {
-            const urlOSM = `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(cp)}&country=Mexico&format=jsonv2&limit=1`;
-            const respuesta = await fetch(urlOSM);
-            const datos = await respuesta.json();
-
-            if (datos && datos.length > 0) {
-                const lugar = datos[0];
-                const nombreLugar = lugar.display_name.split(",").slice(0, 3).join(",");
-                mostrarResultado(cp, nombreLugar, parseFloat(lugar.lat), parseFloat(lugar.lon));
-                return;
-            }
-            throw new Error("No encontrado en OSM");
-        } catch (error) {
-            const zona = ZONAS_RESPALDO[cp.substring(0, 2)];
-            if (zona) {
-                mostrarResultado(cp, zona.nombre, zona.lat, zona.lon);
-            } else {
-                const mensaje = `Hola Mueblería González, quiero cotizar el envío a mi Código Postal: ${cp}`;
-                resultadoDiv.innerHTML = `
-                    Envío fuera de la zona metropolitana (C.P. <strong>${cp}</strong>).<br>
-                    <a class="btn-wa-cotizacion" target="_blank" rel="noopener noreferrer" href="${crearEnlaceCotizacion(mensaje)}">📲 Cotizar flete foráneo por WhatsApp</a>
-                `;
-            }
+        if (cotizacion.estado === "estimado") {
+            mostrarResultado(cotizacion);
+            return;
         }
+
+        resultadoDiv.innerHTML = `
+            Envío fuera de la zona metropolitana (C.P. <strong>${cp}</strong>).<br>
+            <a class="btn-wa-cotizacion" target="_blank" rel="noopener noreferrer" href="${cotizacion.enlaceWhatsApp}">📲 Cotizar flete foráneo por WhatsApp</a>
+        `;
     }
 
     btnCalcular.addEventListener("click", cotizarPorCP);
