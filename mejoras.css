@@ -565,16 +565,11 @@ body.catalogo-preview #productos-grid > .producto-card::after,
     cursor: pointer;
 }
 
-.simulador-carrito-opcion-color {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 12px 0 8px;
+.simulador-carrito-etiqueta-campo {
+    display: block;
+    margin-top: 12px;
     color: #ffffff;
-}
-
-.simulador-carrito-opcion-color input {
-    accent-color: #00eaff;
+    font-size: 0.9rem;
 }
 
 .simulador-carrito-color,
@@ -590,14 +585,16 @@ body.catalogo-preview #productos-grid > .producto-card::after,
     font: inherit;
 }
 
+.simulador-carrito-color {
+    height: 44px;
+    padding: 5px 8px;
+    cursor: pointer;
+}
+
 .simulador-carrito-color:focus,
 .simulador-carrito-comentarios:focus {
     border-color: #00eaff;
     outline: 2px solid rgba(0, 234, 255, 0.18);
-}
-
-.simulador-carrito-color[hidden] {
-    display: none !important;
 }
 
 .simulador-carrito-comentarios {

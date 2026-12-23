@@ -479,23 +479,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     const resumenPersonalizacion = document.createElement("summary");
                     resumenPersonalizacion.textContent = "Color y comentarios";
 
-                    const opcionColor = document.createElement("label");
-                    opcionColor.className = "simulador-carrito-opcion-color";
-                    const cambiarColor = document.createElement("input");
-                    cambiarColor.type = "checkbox";
-                    cambiarColor.checked = articulo.colorDiferente;
-                    const textoOpcionColor = document.createElement("span");
-                    textoOpcionColor.textContent = "Quiero un color diferente al de la foto";
-                    opcionColor.append(cambiarColor, textoOpcionColor);
-
                     const campoColor = document.createElement("input");
                     campoColor.className = "simulador-carrito-color";
-                    campoColor.type = "text";
-                    campoColor.maxLength = 60;
-                    campoColor.placeholder = "Escribe el color que prefieres";
+                    campoColor.type = "color";
+                    campoColor.value = articulo.color || "#ffffff";
                     campoColor.setAttribute("aria-label", `Color deseado para ${articulo.nombre}`);
-                    campoColor.value = articulo.color;
-                    campoColor.hidden = !articulo.colorDiferente;
+                    const etiquetaColor = document.createElement("label");
+                    etiquetaColor.className = "simulador-carrito-etiqueta-campo";
+                    etiquetaColor.textContent = "Color deseado (opcional)";
+                    etiquetaColor.append(campoColor);
 
                     const campoComentarios = document.createElement("textarea");
                     campoComentarios.className = "simulador-carrito-comentarios";
@@ -504,19 +496,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     campoComentarios.placeholder = "Comentarios sobre este mueble (opcional)";
                     campoComentarios.setAttribute("aria-label", `Comentarios para ${articulo.nombre}`);
                     campoComentarios.value = articulo.comentarios;
+                    const etiquetaComentarios = document.createElement("label");
+                    etiquetaComentarios.className = "simulador-carrito-etiqueta-campo";
+                    etiquetaComentarios.textContent = "Comentarios (opcional)";
+                    etiquetaComentarios.append(campoComentarios);
 
-                    cambiarColor.addEventListener("change", () => {
-                        articulo.colorDiferente = cambiarColor.checked;
-                        campoColor.hidden = !cambiarColor.checked;
-                        if (cambiarColor.checked) campoColor.focus();
-                    });
                     campoColor.addEventListener("input", () => {
                         articulo.color = campoColor.value;
                     });
                     campoComentarios.addEventListener("input", () => {
                         articulo.comentarios = campoComentarios.value;
                     });
-                    personalizacion.append(resumenPersonalizacion, opcionColor, campoColor, campoComentarios);
+                    personalizacion.append(resumenPersonalizacion, etiquetaColor, etiquetaComentarios);
 
                     fila.append(detalles, acciones, personalizacion);
                     listaEl.append(fila);
@@ -621,7 +612,6 @@ document.addEventListener("DOMContentLoaded", () => {
                             nombre,
                             precio,
                             cantidad: 1,
-                            colorDiferente: false,
                             color: "",
                             comentarios: "",
                             personalizacionAbierta: false
@@ -785,7 +775,7 @@ document.addEventListener("DOMContentLoaded", () => {
         botones.forEach((btn) => {
             btn.addEventListener("click", (e) => {
                 const destino = btn.getAttribute("href") || "";
-                if (destino.endsWith(".html") || destino.includes(".html#")) return;
+                if (/\.html(?:[?#]|$)/i.test(destino)) return;
                 e.preventDefault();
                 categoriaActiva = btn.dataset.filtro;
                 if (window.location.hash) {
